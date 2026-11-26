@@ -27,10 +27,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
 });
 
-<<<<<<< HEAD
 Route::view('/alumni', 'alumni.index');
 Route::view('/sampah', 'sampah.index');
-=======
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
@@ -47,4 +45,3 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/{user}/status', [KelolaAdminController::class, 'status'])->name('status');
     });
 });
->>>>>>> f5a6de502f87f3fa9bdfc6db20a4ea05bf1eff98
