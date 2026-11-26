@@ -31,210 +31,8 @@
             }
         }
     </script>
-    <style>
-        * {
-            font-family: 'Alexandria', sans-serif;
-            box-sizing: border-box;
-        }
-        body {
-            background-color: #FFFFFF;
-            color: #0B2852;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-        /* Sidebar fixed styling */
-        .sidebar {
-            width: 245px;
-            background: linear-gradient(180deg, #09244B 0%, #071C3B 100%);
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 50;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        /* Active menu box di sidebar dengan teks emas */
-        .nav-item-active {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            color: #DFB848;
-            font-weight: 600;
-        }
-        /* Main content offset */
-        .main-content {
-            margin-left: 245px;
-            min-height: 100vh;
-            background: #FFFFFF;
-            position: relative;
-        }
-        /* Ambient glow pojok kanan atas: ukuran sedang dengan biru yang diblur halus */
-        .ambient-glow {
-            position: absolute;
-            top: -15px;
-            right: -15px;
-            width: 345px;
-            height: 195px;
-            background: radial-gradient(ellipse 90% 88% at 88% 12%, rgba(23, 71, 127, 0.28) 0%, rgba(244, 206, 108, 0.42) 48%, rgba(255, 255, 255, 0) 78%);
-            filter: blur(22px);
-            pointer-events: none;
-            z-index: 1;
-        }
-        /* Title Sampah efek sticker putih + gradasi */
-        .page-main-title {
-            position: relative;
-            font-size: 34px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: transparent;
-            line-height: 1.15;
-            display: inline-block;
-            user-select: none;
-        }
-        .page-main-title::before {
-            content: attr(data-text);
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 1;
-            -webkit-text-stroke: 6px #FFFFFF;
-            -webkit-text-fill-color: #FFFFFF;
-            filter: drop-shadow(0px 2px 5px rgba(11, 40, 82, 0.16));
-        }
-        .page-main-title::after {
-            content: attr(data-text);
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 2;
-            background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        /* Tombol Pulihkan semua: putih solid tanpa garis pinggir + bayangan hitam tipis menyebar */
-        .btn-pulihkan-semua {
-            background: #FFFFFF;
-            border: 0 !important;
-            outline: none;
-            color: #0F172A;
-            border-radius: 14px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
-            transition: all 0.2s ease;
-        }
-        .btn-pulihkan-semua:hover {
-            background: #FAFAFA;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-        }
-        /* Tombol Kosongkan sampah: merah flat solid tanpa gradasi, tanpa garis pinggir + bayangan hitam tipis */
-        .btn-kosongkan-sampah {
-            background: #A80509;
-            border: 0 !important;
-            outline: none;
-            color: #FFFFFF;
-            border-radius: 14px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.08);
-            transition: all 0.2s ease;
-        }
-        .btn-kosongkan-sampah:hover {
-            background: #920408;
-        }
-        /* Panel Box Biru untuk Bar Pencarian & Semua jenis: biru solid tanpa garis pinggir + bayangan hitam tipis */
-        .search-navy-box {
-            background: #133E74;
-            border: 0 !important;
-            border-radius: 16px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
-        /* Custom Dropdown Popover (Modern, Rounded, Shadow lembut) */
-        .custom-dropdown-menu {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 14px;
-            box-shadow: 0 12px 28px rgba(11, 40, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
-            transform-origin: top right;
-            animation: dropdownFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes dropdownFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-6px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        /* Tombol putih ber-border tipis untuk Pulihkan di dalam kartu */
-        .btn-outline-white {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            color: #0B2852;
-            box-shadow: 0 1px 3px rgba(11, 40, 82, 0.03);
-            transition: all 0.2s ease;
-        }
-        .btn-outline-white:hover {
-            background: #F8FAFC;
-            border-color: #CBD5E1;
-        }
-        /* Tombol Merah Outline untuk Permanen */
-        .btn-outline-danger {
-            background: #FFFBFB;
-            border: 1px solid #FECACA;
-            color: #DC2626;
-            box-shadow: 0 1px 3px rgba(220, 38, 38, 0.03);
-            transition: all 0.2s ease;
-        }
-        .btn-outline-danger:hover {
-            background: #FEF2F2;
-            border-color: #FCA5A5;
-        }
-        /* Panel Box Putih untuk Kartu Item dengan garis pinggir biru muda */
-        .content-box {
-            background: #FFFFFF;
-            border: 1px solid #B7CEE8;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px rgba(23, 71, 127, 0.03);
-        }
-        /* Custom Checkbox */
-        .custom-checkbox {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 4px;
-            background-color: #FFFFFF;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.15s ease;
-        }
-        .custom-checkbox:checked {
-            background-color: #0B2852;
-            border-color: #0B2852;
-        }
-        .custom-checkbox:checked::after {
-            content: '';
-            position: absolute;
-            left: 4.5px;
-            top: 1.5px;
-            width: 5px;
-            height: 9px;
-            border: solid #FFFFFF;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #989898;
-            border-radius: 9999px;
-        }
-    </style>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ asset('css/sampah.css') }}">
 </head>
 <body class="antialiased">
 
@@ -491,8 +289,38 @@
             </div>
         </section>
 
+        <!-- POP-UP ACTION BAR DI ATAS TABEL -->
+        <section id="selectionActionBar" class="hidden relative z-10 selection-action-bar px-5 py-3 mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="text-[11.5px] font-semibold text-[#0B2852]">
+                    <span id="selectedCountText">1</span> data terpilih
+                </span>
+                <button id="clearSelectionBtn" type="button" class="text-[10.5px] font-medium text-[#989898] hover:text-[#0B2852] underline cursor-pointer">
+                    Batal pilih
+                </button>
+            </div>
+
+            <!-- Tombol Pulihkan & Hapus Permanen -->
+            <div class="flex items-center gap-2.5">
+                <button id="bulkRestoreBtn" type="button" class="btn-action-restore px-3.5 py-2 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 14L4 9l5-5"/>
+                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                    </svg>
+                    <span>Pulihkan</span>
+                </button>
+                <button id="bulkPermanentDeleteBtn" type="button" class="btn-action-delete px-3.5 py-2 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    <span>Hapus Permanen</span>
+                </button>
+            </div>
+        </section>
+
         <!-- DAFTAR ITEM SAMPAH -->
-        <section id="trashListContainer" class="relative z-10 space-y-3 mb-6">
+        <section id="trashListContainer" class="relative z-10 content-box mb-6">
             <!-- Item akan dirender melalui JavaScript -->
         </section>
 
@@ -508,250 +336,32 @@
         </section>
     </main>
 
-    <script>
-        let trashItems = [
-            {
-                id: 1,
-                initials: 'RF',
-                name: 'Reza Fahlevi',
-                nim: '21030122200012',
-                prodi: 'Teknik Mesin',
-                category: 'Alumni',
-                deletedBy: 'Dr. Ratna Puspita',
-                reason: 'salah input',
-                deletedAt: '22 Nov 2026 · 19:10',
-                checked: false
-            },
-            {
-                id: 2,
-                initials: 'NA',
-                name: 'Nadia Aulia Putri',
-                nim: '21060121130045',
-                prodi: 'Teknik Elektro',
-                category: 'Alumni',
-                deletedBy: 'Dr. Ratna Puspita',
-                reason: 'data ganda saat impor CSV',
-                deletedAt: '23 Nov 2026 · 10:25',
-                checked: false
-            },
-            {
-                id: 3,
-                initials: 'BS',
-                name: 'Bagas Saputra',
-                nim: '21010120140089',
-                prodi: 'Teknik Sipil',
-                category: 'Alumni',
-                deletedBy: 'Admin Akademik FT',
-                reason: 'NIM tidak terdaftar pada yudisium',
-                deletedAt: '24 Nov 2026 · 14:42',
-                checked: false
-            },
-            {
-                id: 4,
-                initials: 'TI',
-                name: 'Teknik Industri (Kurikulum Lama 2018)',
-                nim: 'PRODI-TI-2018',
-                prodi: 'Departemen Teknik Industri',
-                category: 'Program Studi',
-                deletedBy: 'Dr. Ratna Puspita',
-                reason: 'duplikat kode program studi lama',
-                deletedAt: '25 Nov 2026 · 08:15',
-                checked: false
-            },
-            {
-                id: 5,
-                initials: 'CK',
-                name: 'Clarissa Kusumawardhani',
-                nim: '21050122120031',
-                prodi: 'Teknik Kimia',
-                category: 'Alumni',
-                deletedBy: 'Admin Akademik FT',
-                reason: 'salah input tahun kelulusan',
-                deletedAt: '25 Nov 2026 · 16:04',
-                checked: false
-            },
-            {
-                id: 6,
-                initials: 'TK',
-                name: 'Teknik Komputer (Kelas Internasional)',
-                nim: 'PRODI-TKE-IUP',
-                prodi: 'Departemen Teknik Komputer',
-                category: 'Program Studi',
-                deletedBy: 'Dr. Ratna Puspita',
-                reason: 'penggabungan data master prodi',
-                deletedAt: '26 Nov 2026 · 09:50',
-                checked: false
-            }
-        ];
+    <!-- MODAL KONFIRMASI HAPUS PERMANEN -->
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="modal-card bg-white rounded-2xl max-w-[400px] w-full p-6 shadow-2xl border border-[#DCE8F8]">
+            <div class="w-11 h-11 rounded-full bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="text-[15px] font-bold text-[#0B2852]">Hapus Permanen Data?</h3>
+            <p id="confirmDeleteMessage" class="text-[11.5px] text-[#64748B] mt-1.5 leading-relaxed">
+                Tindakan ini tidak dapat dibatalkan. Data yang dipilih akan dihapus secara permanen dari sistem.
+            </p>
+            <div class="flex items-center justify-end gap-2.5 mt-6">
+                <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-[11px] font-semibold text-[#0F172A] hover:bg-slate-50 transition cursor-pointer">
+                    Batal
+                </button>
+                <button id="confirmModalDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#A80509] hover:bg-[#920408] text-white text-[11px] font-semibold transition cursor-pointer">
+                    Ya, Hapus Permanen
+                </button>
+            </div>
+        </div>
+    </div>
 
-        let selectedType = 'Semua';
-
-        const trashListContainer = document.getElementById('trashListContainer');
-        const emptyTrashState = document.getElementById('emptyTrashState');
-        const searchTrashInput = document.getElementById('searchTrashInput');
-        const restoreAllBtn = document.getElementById('restoreAllBtn');
-        const emptyTrashBtn = document.getElementById('emptyTrashBtn');
-
-        // Custom Dropdown Elements
-        const customTypeDropdown = document.getElementById('customTypeDropdown');
-        const dropdownTriggerBtn = document.getElementById('dropdownTriggerBtn');
-        const dropdownSelectedLabel = document.getElementById('dropdownSelectedLabel');
-        const dropdownChevron = document.getElementById('dropdownChevron');
-        const dropdownMenuList = document.getElementById('dropdownMenuList');
-        const dropdownOptions = document.querySelectorAll('.dropdown-option');
-
-        function toggleDropdown(forceState) {
-            const isOpen = forceState !== undefined ? forceState : dropdownMenuList.classList.contains('hidden');
-            if (isOpen) {
-                dropdownMenuList.classList.remove('hidden');
-                dropdownChevron.classList.add('rotate-180');
-                dropdownTriggerBtn.setAttribute('aria-expanded', 'true');
-            } else {
-                dropdownMenuList.classList.add('hidden');
-                dropdownChevron.classList.remove('rotate-180');
-                dropdownTriggerBtn.setAttribute('aria-expanded', 'false');
-            }
-        }
-
-        dropdownTriggerBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleDropdown();
-        });
-
-        dropdownOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                selectedType = option.getAttribute('data-value');
-                dropdownSelectedLabel.textContent = option.querySelector('span').textContent;
-
-                dropdownOptions.forEach(opt => {
-                    const isSelected = opt === option;
-                    const checkIcon = opt.querySelector('.check-icon');
-                    if (isSelected) {
-                        opt.classList.add('bg-[#EDF4FC]', 'text-[#0B2852]', 'font-semibold');
-                        opt.classList.remove('text-[#0F172A]', 'font-medium', 'hover:bg-slate-100');
-                        checkIcon.classList.remove('hidden');
-                    } else {
-                        opt.classList.remove('bg-[#EDF4FC]', 'text-[#0B2852]', 'font-semibold');
-                        opt.classList.add('text-[#0F172A]', 'font-medium', 'hover:bg-slate-100');
-                        checkIcon.classList.add('hidden');
-                    }
-                });
-
-                toggleDropdown(false);
-                renderTrashList();
-            });
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!customTypeDropdown.contains(e.target)) {
-                toggleDropdown(false);
-            }
-        });
-
-        function renderTrashList() {
-            const keyword = searchTrashInput.value.trim().toLowerCase();
-
-            const filtered = trashItems.filter(item => {
-                const matchKeyword =
-                    item.name.toLowerCase().includes(keyword) ||
-                    item.nim.toLowerCase().includes(keyword) ||
-                    item.prodi.toLowerCase().includes(keyword) ||
-                    item.reason.toLowerCase().includes(keyword) ||
-                    item.deletedBy.toLowerCase().includes(keyword);
-                const matchType = selectedType === 'Semua' || item.category === selectedType;
-                return matchKeyword && matchType;
-            });
-
-            if (filtered.length === 0) {
-                trashListContainer.innerHTML = '';
-                trashListContainer.classList.add('hidden');
-                emptyTrashState.classList.remove('hidden');
-                return;
-            }
-
-            emptyTrashState.classList.add('hidden');
-            trashListContainer.classList.remove('hidden');
-
-            trashListContainer.innerHTML = filtered.map(item => `
-                <div class="content-box px-5 py-4 flex flex-wrap items-center justify-between gap-4 transition hover:border-[#93B4DB]">
-                    <!-- Kiri: Checkbox + Avatar + Info -->
-                    <div class="flex items-start gap-3.5">
-                        <div class="pt-2.5">
-                            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck(${item.id})" class="custom-checkbox" aria-label="Pilih ${item.name}">
-                        </div>
-
-                        <!-- Avatar Lingkaran Abu-abu Kebiruan -->
-                        <div class="w-9 h-9 rounded-full bg-[#EDF1F7] text-[#0B2852] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            ${item.initials}
-                        </div>
-
-                        <!-- Detail Data -->
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[12px] font-bold text-[#0B2852]">
-                                    ${item.name} (${item.nim}) - ${item.prodi}
-                                </span>
-                                <span class="bg-[#F1F5F9] text-[#64748B] text-[9px] font-semibold px-2 py-0.5 rounded-md">
-                                    ${item.category}
-                                </span>
-                            </div>
-                            <div class="text-[10px] text-[#989898] mt-1 leading-snug">
-                                dihapus oleh ${item.deletedBy}
-                            </div>
-                            <div class="text-[10px] text-[#989898] leading-snug">
-                                Alasan: ${item.reason}
-                            </div>
-                            <div class="text-[9.5px] text-[#989898] mt-1.5">
-                                ${item.deletedAt}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Kanan: Tombol Pulihkan & Permanen -->
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="restoreItem(${item.id})" class="btn-outline-white rounded-lg px-3 py-1.5 text-[10px] font-semibold flex items-center gap-1.5 cursor-pointer">
-                            <svg class="w-3 h-3 text-[#0B2852]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 14L4 9l5-5"/>
-                                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
-                            </svg>
-                            <span>Pulihkan</span>
-                        </button>
-                        <button type="button" onclick="deletePermanent(${item.id})" class="btn-outline-danger rounded-lg px-3 py-1.5 text-[10px] font-semibold cursor-pointer">
-                            Permanen
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function toggleCheck(id) {
-            const target = trashItems.find(i => i.id === id);
-            if (target) target.checked = !target.checked;
-        }
-
-        function restoreItem(id) {
-            trashItems = trashItems.filter(i => i.id !== id);
-            renderTrashList();
-        }
-
-        function deletePermanent(id) {
-            trashItems = trashItems.filter(i => i.id !== id);
-            renderTrashList();
-        }
-
-        restoreAllBtn.addEventListener('click', () => {
-            trashItems = [];
-            renderTrashList();
-        });
-
-        emptyTrashBtn.addEventListener('click', () => {
-            trashItems = [];
-            renderTrashList();
-        });
-
-        searchTrashInput.addEventListener('input', renderTrashList);
-
-        renderTrashList();
-    </script>
+    <!-- Custom JavaScript -->
+    <script src="{{ asset('js/sampah.js') }}"></script>
 </body>
 </html>
