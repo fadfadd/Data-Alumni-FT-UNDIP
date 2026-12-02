@@ -8,7 +8,7 @@
     --teks: #1f2937;
     --teks-redup: #6b7280;
     --garis: #d9dee7;
-    --lebar-sidebar: calc(260px + 0.2cm);
+    --lebar-sidebar: calc(245px);
     
 }
 
@@ -623,3 +623,13 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 /* Jarak antara judul halaman dan isi (semua halaman) */
 .page-head { margin-bottom: 1.4rem; }
+
+
+
+/* Samakan lebar sidebar dengan Dashboard Admin */
+.app > .sidebar {
+    width: 245px !important;
+    min-width: 245px !important;
+    max-width: 245px !important;
+    flex: 0 0 245px !important;
+}
