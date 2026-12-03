@@ -634,8 +634,12 @@
                         <div class="text-[11.5px] text-[#8E96A4] mt-1 font-normal">{{ number_format($totalAlumniCount, 0, ',', '.') }} data alumni aktif di database</div>
                     </div>
 
-                    <a href="{{ $profilHref }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
-                        {{ $pengguna->initials() }}
+                   <a href="{{ $profilHref }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
+                        @if ($pengguna->foto)
+                            <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ $pengguna->initials() }}
+                        @endif
                     </a>
                 </div>
 
