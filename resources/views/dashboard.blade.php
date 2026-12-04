@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
@@ -50,141 +53,11 @@
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
-        .sidebar {
-            width: 245px;
-            background: linear-gradient(180deg, #082250 0%, #0f3470 55%, #1a4687 100%);
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 40;
-            display: flex;
-            flex-direction: column;
-            padding: 1.4rem 0.9rem 0.9rem;
-            overflow-y: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            color: #FFFFFF;
-            user-select: none;
-        }
-        .sidebar::-webkit-scrollbar {
-            display: none;
-        }
-        .sb-logo {
-            text-align: center;
-            margin-bottom: 1.1rem;
-        }
-        .sb-logo .lambang {
-            display: block;
-            height: 76px;
-            width: auto;
-            margin: 0 auto 0.55rem;
-            object-fit: contain;
-        }
-        .sb-logo .tulisan {
-            display: block;
-            width: 128px;
-            height: auto;
-            margin: 0 auto;
-            object-fit: contain;
-        }
-        .sb-nav {
-            flex: 1;
-        }
-        .sb-judul {
-            margin: 1.05rem 0 0.35rem 0.6rem;
-            font-size: 0.62rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.85);
-        }
-        .sb-judul:first-child {
-            margin-top: 0.25rem;
-        }
-        .sb-item {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.5rem 0.6rem;
-            margin-bottom: 0.1rem;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.62);
-            text-decoration: none;
-            transition: background 0.16s ease, color 0.16s ease;
-        }
-        .sb-item svg {
-            width: 1rem !important;
-            height: 1rem !important;
-            flex: 0 0 1rem;
-            fill: currentColor;
-        }
-        .sb-item:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: #FFFFFF;
-        }
-        .sb-item.aktif {
-            background: #0a2150;
-            color: #f5c93c;
-        }
-        .sb-badge {
-            margin-left: auto;
-            min-width: 1.15rem;
-            height: 1.15rem;
-            padding: 0 0.3rem;
-            display: grid;
-            place-items: center;
-            border-radius: 999px;
-            background: #FFFFFF;
-            color: #0b2454;
-            font-size: 0.62rem;
-            font-weight: 700;
-        }
-        .sb-user {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin-top: 1rem;
-            padding: 0.55rem 0.65rem;
-            border-radius: 12px;
-            background: #FFFFFF;
-            color: #0b2454;
-            text-decoration: none;
-        }
-        .sb-user .avatar {
-            width: 2rem;
-            height: 2rem;
-            flex: 0 0 auto;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: #0b2454;
-            color: #FFFFFF;
-            font-size: 0.65rem;
-            font-weight: 600;
-        }
-        .sb-user strong {
-            display: block;
-            overflow: hidden;
-            font-size: 0.72rem;
-            font-weight: 600;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .sb-user span {
-            display: block;
-            font-size: 0.62rem;
-            color: #6b7280;
-        }
-        .sb-foot {
-            margin: 0.6rem 0 0;
-            text-align: center;
-            font-size: 0.55rem;
-            letter-spacing: 0.12em;
-            color: rgba(255, 255, 255, 0.4);
-        }
+
+        /* Sidebar memakai partials/sidebar.blade.php dan public/css/layout.css */
+.sidebar { position: fixed; top: 0; left: 0; z-index: 40; }
+.sidebar, .sidebar * { font-family: "Montserrat", system-ui, sans-serif; }
+.sb-item svg { width: 1rem !important; height: 1rem !important; }
         .main-content {
             margin-left: 245px;
             min-height: 100vh;
@@ -399,6 +272,120 @@
             background-repeat: no-repeat;
             background-position: right 14px center;
         }
+
+        /* ===== Sidebar Dashboard = sidebar bersama (sama persis dengan layout.css) ===== */
+aside.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: 245px;
+    min-width: 245px;
+    max-width: 245px;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0.9rem 0.9rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    color: #fff;
+    background: linear-gradient(180deg, #082250 0%, #0f3470 55%, #1a4687 100%);
+}
+aside.sidebar::-webkit-scrollbar { display: none; }
+aside.sidebar, aside.sidebar * { font-family: "Montserrat", system-ui, sans-serif; }
+
+aside.sidebar .sb-logo { text-align: center; margin-bottom: 1.2rem; }
+aside.sidebar .sb-logo .lambang { display: block; height: 84px; width: auto; margin: 0 auto 0.6rem; }
+aside.sidebar .sb-logo .tulisan { display: block; width: 128px; height: auto; margin: 0 auto; }
+aside.sidebar .sb-nav { flex: 1; }
+
+aside.sidebar .sb-judul {
+    margin: 1.1rem 0 0.35rem 0.6rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+}
+aside.sidebar .sb-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.1rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.62);
+    text-decoration: none;
+}
+aside.sidebar .sb-item svg { width: 1rem !important; height: 1rem !important; flex: 0 0 1rem; fill: currentColor; }
+aside.sidebar .sb-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+aside.sidebar .sb-item.aktif { background: #0a2150; color: #f5c93c; }
+
+aside.sidebar .sb-badge {
+    margin-left: auto;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #fff;
+    color: #0b2454;
+    font-size: 0.62rem;
+    font-weight: 800;
+}
+
+aside.sidebar .sb-user {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 12px;
+    background: #fff;
+    color: #0b2454;
+}
+aside.sidebar .sb-user .avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #0b2454;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+aside.sidebar .sb-user .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+aside.sidebar .sb-user strong {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+aside.sidebar .sb-user span { font-size: 0.62rem; color: #6b7280; }
+
+aside.sidebar .sb-foot {
+    margin: 0.6rem 0 0;
+    text-align: center;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* Tailwind membuat line-height jadi 1.5 dan itu melebarkan jarak sidebar.
+   Kembalikan ke bawaan supaya sama persis dengan halaman lain. */
+aside.sidebar,
+aside.sidebar * {
+    line-height: normal;
+}
     </style>
 </head>
 <body class="antialiased">
@@ -514,84 +501,18 @@
             ->map($formatAlumniRow)
             ->values();
 
-        $pengguna = auth()->user();
+                $pengguna = auth()->user();
 
-        $alumniHref = match (true) {
-            \Illuminate\Support\Facades\Route::has('alumni.index') => route('alumni.index'),
-            \Illuminate\Support\Facades\Route::has('alumnis.index') => route('alumnis.index'),
-            \Illuminate\Support\Facades\Route::has('data-alumni.index') => route('data-alumni.index'),
-            default => '#',
-        };
-        $alumniActive = request()->routeIs('alumni.*') || request()->routeIs('alumnis.*') || request()->routeIs('data-alumni.*');
+                $alumniHref = match (true) {
+                    \Illuminate\Support\Facades\Route::has('alumni.index') => route('alumni.index'),
+                    \Illuminate\Support\Facades\Route::has('alumnis.index') => route('alumnis.index'),
+                    \Illuminate\Support\Facades\Route::has('data-alumni.index') => route('data-alumni.index'),
+                    default => '#',
+                };
+                $profilHref = \Illuminate\Support\Facades\Route::has('profil') ? route('profil') : '#';
+            @endphp
 
-        $prodiHref = \Illuminate\Support\Facades\Route::has('prodi.index') ? route('prodi.index') : '#';
-        $verifikasiHref = \Illuminate\Support\Facades\Route::has('verifikasi.index') ? route('verifikasi.index') : '#';
-        $logsHref = \Illuminate\Support\Facades\Route::has('activity-logs.index') ? route('activity-logs.index') : '#';
-        $sampahHref = \Illuminate\Support\Facades\Route::has('sampah.index') ? route('sampah.index') : '#';
-        $profilHref = \Illuminate\Support\Facades\Route::has('profil') ? route('profil') : '#';
-
-        $menu = [
-            'Ringkasan' => [
-                ['label' => 'Dashboard', 'ikon' => 'home', 'href' => route('dashboard'), 'aktif' => request()->routeIs('dashboard')],
-            ],
-            'Data Alumni' => [
-                ['label' => 'Data Alumni', 'ikon' => 'users', 'href' => $alumniHref, 'aktif' => $alumniActive],
-                ['label' => 'Program Studi', 'ikon' => 'file', 'href' => $prodiHref, 'aktif' => request()->routeIs('prodi.*')],
-            ],
-            'Operasional' => [
-                ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => $verifikasiHref, 'aktif' => request()->routeIs('verifikasi.*'), 'badge' => null],
-                ['label' => 'Laporan dan Grafik', 'ikon' => 'clipboard', 'href' => '#open-laporan', 'aktif' => false],
-                ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => $logsHref, 'aktif' => request()->routeIs('activity-logs.*')],
-                ['label' => 'Sampah', 'ikon' => 'trash', 'href' => $sampahHref, 'aktif' => request()->routeIs('sampah.*')],
-            ],
-            'Administrasi' => array_filter([
-                $pengguna->isSuperAdmin()
-                    ? [
-                        'label' => 'Kelola Admin',
-                        'ikon' => 'shield',
-                        'href' => \Illuminate\Support\Facades\Route::has('akun.index') ? route('akun.index') : '#',
-                        'aktif' => request()->routeIs('akun.*'),
-                        'badge' => \App\Models\User::where('status', \App\Models\User::STATUS_PENDING)->count() ?: null,
-                    ]
-                    : null,
-                ['label' => 'Profil', 'ikon' => 'person', 'href' => $profilHref, 'aktif' => request()->routeIs('profil')],
-            ]),
-        ];
-    @endphp
-
-    <aside class="sidebar">
-        <div class="sb-logo">
-            <img class="lambang" src="{{ asset('images/logo-undip-lambang.png') }}" alt="Lambang Universitas Diponegoro">
-            <img class="tulisan" src="{{ asset('images/logo-undip-tulisan.png') }}" alt="Universitas Diponegoro">
-        </div>
-
-        <nav class="sb-nav" aria-label="Menu utama">
-            @foreach ($menu as $judul => $daftar)
-                <p class="sb-judul">{{ $judul }}</p>
-                @foreach ($daftar as $item)
-                    <a href="{{ $item['href'] }}"
-                       @if ($item['href'] === '#open-laporan') data-open-laporan="true" @endif
-                       class="sb-item {{ ! empty($item['aktif']) ? 'aktif' : '' }}"
-                       @if (! empty($item['aktif'])) aria-current="page" @endif>
-                        <x-icon :nama="$item['ikon']" />
-                        <span>{{ $item['label'] }}</span>
-                        @if (! empty($item['badge']))
-                            <span class="sb-badge">{{ $item['badge'] }}</span>
-                        @endif
-                    </a>
-                @endforeach
-            @endforeach
-        </nav>
-
-        <a href="{{ $profilHref }}" class="sb-user">
-            <div class="avatar">{{ $pengguna->initials() }}</div>
-            <div>
-                <strong>{{ $pengguna->name }}</strong>
-                <span>{{ $pengguna->roleLabel() }}</span>
-            </div>
-        </a>
-        <p class="sb-foot">Copyright © Fakultas Teknik Universitas Diponegoro {{ now()->year }}</p>
-    </aside>
+    @include('partials.sidebar')
 
     <!-- MAIN CONTENT WORKSPACE -->
     <main class="main-content px-9 py-6">
@@ -1354,6 +1275,16 @@
                 openReportModal();
             });
         });
+
+        // Menu "Laporan dan Grafik" di sidebar mengarah ke /dashboard#laporan
+        function bukaLaporanDariHash() {
+            if (location.hash === '#laporan') {
+                openReportModal();
+                history.replaceState(null, '', location.pathname);
+            }
+        }
+        bukaLaporanDariHash();
+        window.addEventListener('hashchange', bukaLaporanDariHash);
 
         function closeReportModal() {
             reportModalBackdrop.classList.add('hidden');

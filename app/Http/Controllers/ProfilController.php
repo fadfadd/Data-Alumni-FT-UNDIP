@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -37,6 +38,31 @@ class ProfilController extends Controller
         $request->user()->update(['name' => $data['name']]);
 
         return back()->with('status_nama', 'Nama berhasil diubah.');
+    }
+
+    public function updateFoto(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'foto.required' => 'Pilih foto terlebih dahulu.',
+            'foto.uploaded' => 'Foto gagal diunggah. Ukuran maksimal 2 MB.',
+            'foto.image' => 'File harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $user = $request->user();
+        $pathBaru = $request->file('foto')->store('foto-profil', 'public');
+
+        // Hapus foto lama supaya folder tidak menumpuk
+        if ($user->foto) {
+            Storage::disk('public')->delete($user->foto);
+        }
+
+        $user->forceFill(['foto' => $pathBaru])->save();
+
+        return back()->with('status_foto', 'Foto profil berhasil diubah.');
     }
 
     public function updatePassword(Request $request): RedirectResponse
