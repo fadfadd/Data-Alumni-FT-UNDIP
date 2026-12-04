@@ -7,6 +7,8 @@ use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\VerifikasiAlumniController;
 
 Route::redirect('/', '/login');
 
@@ -26,6 +28,20 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
+Route::get('/', function () {
+    return redirect()->route('alumni.index');
+});
+
+Route::resource('alumni', AlumniController::class)->parameters([
+    'alumni' => 'alumni'
+
+]);
+
+Route::prefix('verifikasi-data')->name('verifikasi.')->group(function () {
+    Route::get('/', [VerifikasiAlumniController::class, 'index'])->name('index');
+    Route::post('/import', [VerifikasiAlumniController::class, 'import'])->name('import');
+    Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])->name('terima');
+    Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])->name('tolak');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
