@@ -1,142 +1,112 @@
-* {
+/* =========================================================
+   Halaman Sampah (Super Admin & Admin Universitas)
+   Semua aturan di-scope ke .sampah-page supaya tidak
+   mengubah tampilan halaman lain.
+   Sidebar, header, judul "Sampah", glow pojok kanan atas
+   ada di layout bersama (layouts.app), jadi tidak ada di sini.
+   ========================================================= */
+
+/* Font + dasar (pengganti preflight Tailwind, hanya di halaman Sampah).
+   Memakai :where() agar kekhususannya nol dan class Tailwind tetap menang. */
+:where(.sampah-page),
+:where(.sampah-page) * {
     font-family: 'Alexandria', sans-serif;
+}
+:where(.sampah-page) { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+:where(.sampah-page) *,
+:where(.sampah-page) *::before,
+:where(.sampah-page) *::after {
     box-sizing: border-box;
+    border: 0 solid #E5E7EB;
 }
+:where(.sampah-page) :is(button, input, select, textarea) { margin: 0; }
+:where(.sampah-page) button { background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+:where(.sampah-page) button:disabled { cursor: default; }
+:where(.sampah-page) input { font: inherit; color: inherit; }
+:where(.sampah-page) :is(h1, h2, h3, p) { margin: 0; font-size: inherit; font-weight: inherit; }
+:where(.sampah-page) svg { display: block; vertical-align: middle; }
+.sampah-page .hidden { display: none !important; }
 
-body {
-    background-color: #FFFFFF;
-    color: #0B2852;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-}
-
-/* Sidebar fixed styling */
-.sidebar {
-    width: 245px;
-    background: linear-gradient(180deg, #09244B 0%, #071C3B 100%);
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 50;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-/* Active menu box di sidebar dengan teks emas */
-.nav-item-active {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 10px;
-    color: #DFB848;
-    font-weight: 600;
-}
-
-/* Main content offset */
-.main-content {
-    margin-left: 245px;
-    min-height: 100vh;
-    background: #FFFFFF;
-    position: relative;
-}
-
-/* Ambient glow pojok kanan atas */
-.ambient-glow {
-    position: absolute;
-    top: -15px;
-    right: -15px;
-    width: 345px;
-    height: 195px;
-    background: radial-gradient(ellipse 90% 88% at 88% 12%, rgba(23, 71, 127, 0.28) 0%, rgba(244, 206, 108, 0.42) 48%, rgba(255, 255, 255, 0) 78%);
-    filter: blur(22px);
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* Title Sampah efek sticker putih + gradasi */
-.page-main-title {
-    position: relative;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: transparent;
-    line-height: 1.15;
-    display: inline-block;
-    user-select: none;
-}
-
-.page-main-title::before {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 1;
-    -webkit-text-stroke: 6px #FFFFFF;
-    -webkit-text-fill-color: #FFFFFF;
-    filter: drop-shadow(0px 2px 5px rgba(11, 40, 82, 0.16));
-}
-
-.page-main-title::after {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Tombol Pulihkan semua */
-.btn-pulihkan-semua {
+/* Tombol Pulihkan Semua */
+.sampah-page .btn-pulihkan-semua {
     background: #FFFFFF;
     border: 0 !important;
     outline: none;
-    color: #0F172A;
-    border-radius: 14px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+    color: #0B2852;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(11, 40, 82, 0.14);
     transition: all 0.2s ease;
 }
-
-.btn-pulihkan-semua:hover {
-    background: #FAFAFA;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+.sampah-page .btn-pulihkan-semua:hover:not(:disabled) {
+    background: #F8FAFC;
+    box-shadow: 0 3px 8px rgba(11, 40, 82, 0.20);
 }
-
-/* Tombol Kosongkan sampah */
-.btn-kosongkan-sampah {
-    background: #A80509;
+/* Tombol Kosongkan Sampah (Superadmin Aktif) */
+.sampah-page .btn-kosongkan-sampah {
+    background: linear-gradient(180deg, #7E0000 0%, #DF0202 100%);
     border: 0 !important;
     outline: none;
     color: #FFFFFF;
-    border-radius: 14px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(126, 0, 0, 0.28);
     transition: all 0.2s ease;
 }
-
-.btn-kosongkan-sampah:hover {
-    background: #920408;
+.sampah-page .btn-kosongkan-sampah:hover:not(:disabled) {
+    filter: brightness(1.05);
+    box-shadow: 0 3px 4px rgba(126, 0, 0, 0.36);
 }
-
-/* Panel Box Biru untuk Bar Pencarian & Semua jenis */
-.search-navy-box {
-    background: #133E74;
+/* Tombol Kosongkan Sampah (Admin Universitas Tidak Aktif / Disabled) */
+.sampah-page .btn-kosongkan-disabled {
+    background: linear-gradient(180deg, #B87272 0%, #D98585 100%);
     border: 0 !important;
-    border-radius: 16px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+    outline: none;
+    color: rgba(255, 255, 255, 0.88);
+    border-radius: 10px;
+    box-shadow: none;
+    cursor: not-allowed;
 }
-
-/* Custom Dropdown Popover */
-.custom-dropdown-menu {
+/* Banner Pemberitahuan Role Admin Universitas */
+.sampah-page .role-notice-banner {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    color: #475569;
+    animation: slideFade 0.2s ease;
+}
+@keyframes slideFade {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Kotak Biru Search & Filter */
+.sampah-page .search-navy-box {
+    background: linear-gradient(90deg, #0B2852 0%, #16477F 58%);
+    border: 0 !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(11, 40, 82, 0.16);
+}
+/* Custom Focus Ring Kuning #E6BE4F */
+.sampah-page .search-input-gold:focus,
+.sampah-page .search-input-gold.is-open {
+    outline: none;
+    box-shadow: 0 0 0 1.5px #E6BE4F;
+}
+/* Custom Dropdown Popover (Downward & Upward) */
+.sampah-page .custom-dropdown-menu {
     background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 14px;
+    border: 1px solid #E8EDF3;
+    border-radius: 10px;
     box-shadow: 0 12px 28px rgba(11, 40, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
     transform-origin: top right;
     animation: dropdownFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
+.sampah-page .custom-dropdown-menu-up {
+    background: #FFFFFF;
+    border: 1px solid #E8EDF3;
+    border-radius: 10px;
+    box-shadow: 0 -10px 26px rgba(11, 40, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
+    transform-origin: bottom right;
+    animation: dropdownFadeUp 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
 @keyframes dropdownFadeIn {
     from {
         opacity: 0;
@@ -147,135 +117,147 @@ body {
         transform: translateY(0) scale(1);
     }
 }
-
-/* Floating Selection Action Bar (Muncul tepat di atas tabel/kotak saat dicentang atau diklik) */
-.selection-action-bar {
-    background: #FFFFFF;
-    border: 1.5px solid #93B4DB;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(11, 40, 82, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
-    animation: actionBarSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes actionBarSlideDown {
+@keyframes dropdownFadeUp {
     from {
         opacity: 0;
-        transform: translateY(-8px);
+        transform: translateY(6px) scale(0.97);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
-
-/* Tombol Pulihkan di dalam pop-up bar */
-.btn-action-restore {
-    background: #0B2852;
-    color: #FFFFFF;
-    border-radius: 10px;
-    transition: all 0.18s ease;
-}
-
-.btn-action-restore:hover {
-    background: #17477F;
-}
-
-/* Tombol Hapus Permanen di dalam pop-up bar */
-.btn-action-delete {
-    background: #FEE2E2;
-    border: 1px solid #FECACA;
-    color: #B91C1C;
-    border-radius: 10px;
-    transition: all 0.18s ease;
-}
-
-.btn-action-delete:hover {
-    background: #FECACA;
-    color: #991B1B;
-}
-
-/* Panel Box Putih untuk Kartu Item dengan garis pinggir biru muda */
-.content-box {
+/* Kotak Tipis Daftar Sampah */
+.sampah-page .content-box {
     background: #FFFFFF;
-    border: 1px solid #B7CEE8;
-    border-radius: 14px;
-    box-shadow: 0 2px 10px rgba(23, 71, 127, 0.03);
+    border: 1px solid #E8EDF3;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(11, 40, 82, 0.03);
     overflow: hidden;
 }
-
-/* Pemisah garis antar baris di dalam satu kotak yang nyambung */
-.trash-row {
-    cursor: pointer;
+/* Garis pemisah antar baris di dalam kotak yang sama */
+.sampah-page .trash-row {
     transition: background-color 0.15s ease;
 }
-
-.trash-row + .trash-row {
-    border-top: 1px solid #D9E6F5;
+.sampah-page .trash-row + .trash-row {
+    border-top: 1px solid #E8EDF3;
 }
-
-.trash-row.row-selected {
-    background-color: #F0F6FE;
+/* Footer terpadu di bagian bawah kotak daftar (muncul saat checkbox dicentang) */
+.sampah-page .box-selection-footer {
+    background: #FAFCFF;
+    border-top: 1px solid #E8EDF3;
+    animation: fadeInFooter 0.16s ease;
 }
-
+@keyframes fadeInFooter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+/* Tombol Pulihkan di dalam baris */
+.sampah-page .btn-row-restore {
+    background: #FFFFFF;
+    border: 1px solid #E8EDF3;
+    color: #0B2852;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(11, 40, 82, 0.06);
+    transition: all 0.18s ease;
+}
+.sampah-page .btn-row-restore:hover:not(:disabled) {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+}
+.sampah-page .btn-row-restore.is-armed:not(:disabled) {
+    background: #E2E8F0;
+    border: 0 !important;
+    color: #0B2852;
+    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(11, 40, 82, 0.14);
+}
+.sampah-page .btn-row-restore:disabled {
+    background: #F8FAFC;
+    border: 1px solid #E8EDF3;
+    color: #989898;
+    box-shadow: none;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+/* Tombol Permanen di dalam baris */
+.sampah-page .btn-row-permanent {
+    background: #FFFFFF;
+    border: 1px solid rgba(126, 0, 0, 0.28);
+    color: #7E0000;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(126, 0, 0, 0.08);
+    transition: all 0.18s ease;
+}
+.sampah-page .btn-row-permanent:hover:not(:disabled):not(.is-armed) {
+    background: #FFF5F5;
+    border-color: #7E0000;
+    color: #7E0000;
+}
+.sampah-page .btn-row-permanent.is-armed:not(:disabled) {
+    background: linear-gradient(180deg, #7E0000 0%, #DF0202 100%);
+    border: 0 !important;
+    outline: none;
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(126, 0, 0, 0.28);
+}
+.sampah-page .btn-row-permanent.is-armed:hover:not(:disabled) {
+    filter: brightness(1.05);
+}
+.sampah-page .btn-row-permanent:disabled {
+    background: #FAFAFA;
+    border: 1px solid #E8EDF3;
+    color: #B8B8B8;
+    box-shadow: none;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+/* Tombol Hapus Permanen Terpilih di Footer */
+.sampah-page .btn-bulk-permanent {
+    background: linear-gradient(180deg, #7E0000 0%, #DF0202 100%);
+    border: 0 !important;
+    color: #FFFFFF;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(126, 0, 0, 0.24);
+    transition: all 0.18s ease;
+}
+.sampah-page .btn-bulk-permanent:hover {
+    filter: brightness(1.06);
+}
 /* Custom Checkbox */
-.custom-checkbox {
+.sampah-page .custom-checkbox {
     appearance: none;
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     border: 1.5px solid #CBD5E1;
-    border-radius: 4px;
+    border-radius: 5px;
     background-color: #FFFFFF;
     cursor: pointer;
     position: relative;
     transition: all 0.15s ease;
 }
-
-.custom-checkbox:checked {
+.sampah-page .custom-checkbox:checked {
     background-color: #0B2852;
     border-color: #0B2852;
 }
-
-.custom-checkbox:checked::after {
+.sampah-page .custom-checkbox:checked::after {
     content: '';
     position: absolute;
-    left: 4.5px;
-    top: 1.5px;
+    left: 5px;
+    top: 2px;
     width: 5px;
     height: 9px;
     border: solid #FFFFFF;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
 }
-
-/* Modal Pop-up Konfirmasi Hapus Permanen */
-.modal-backdrop {
-    background: rgba(7, 25, 52, 0.45);
-    backdrop-filter: blur(3px);
-    animation: fadeIn 0.16s ease;
-}
-
-.modal-card {
-    animation: popScale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes popScale {
-    from { opacity: 0; transform: scale(0.95) translateY(6px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
+.sampah-page ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
-
-::-webkit-scrollbar-thumb {
+.sampah-page ::-webkit-scrollbar-thumb {
     background: #989898;
     border-radius: 9999px;
 }

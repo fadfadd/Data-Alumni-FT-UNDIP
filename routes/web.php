@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\SampahController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -27,8 +28,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
 });
 
-Route::view('/alumni', 'alumni.index');
-Route::view('/sampah', 'sampah.index');
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
@@ -37,7 +36,20 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
 
+    // Data Alumni (filter)
+    Route::view('/alumni', 'alumni.index')->name('alumni');
+
+    // Sampah
+    Route::get('/sampah', [SampahController::class, 'index'])->name('sampah');
+    Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])->name('sampah.pulihkan');
+    Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])->name('sampah.pulihkan-semua');
+
     // Hanya Super Admin
+    Route::middleware('super_admin')->group(function () {
+        Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])->name('sampah.hapus');
+        Route::delete('/sampah/kosongkan', [SampahController::class, 'kosongkan'])->name('sampah.kosongkan');
+    });
+
     Route::middleware('super_admin')->prefix('kelola-admin')->name('akun.')->group(function () {
         Route::get('/', [KelolaAdminController::class, 'index'])->name('index');
         Route::post('/{user}/konfirmasi', [KelolaAdminController::class, 'konfirmasi'])->name('konfirmasi');

@@ -15,7 +15,7 @@
             ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => '#', 'badge' => null],
             ['label' => 'Laporan dan Grafik', 'ikon' => 'clipboard', 'href' => '#'],
             ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => '#'],
-            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => '#'],
+            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => route('sampah'), 'aktif' => request()->routeIs('sampah')],
         ],
         'Administrasi' => array_filter([
             $pengguna->isSuperAdmin()
