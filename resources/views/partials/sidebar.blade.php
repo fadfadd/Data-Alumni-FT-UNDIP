@@ -1,28 +1,37 @@
 @php
     $pengguna = auth()->user();
 
-    // href '#' = halamannya belum dibuat. Ganti dengan route('...') kalau sudah jadi.
+    // Link otomatis aktif kalau route-nya sudah dibuat teman. Kalau belum, tetap '#'.
+    $rute = fn (string $nama) => Route::has($nama) ? route($nama) : '#';
+
+    $alumniHref = match (true) {
+        Route::has('alumni.index') => route('alumni.index'),
+        Route::has('alumnis.index') => route('alumnis.index'),
+        Route::has('data-alumni.index') => route('data-alumni.index'),
+        default => '#',
+    };
+    $alumniAktif = request()->routeIs('alumni.*') || request()->routeIs('alumnis.*') || request()->routeIs('data-alumni.*');
+
     // Untuk melihat lencana angka seperti desain, ganti 'badge' => null menjadi 'badge' => 5.
     $menu = [
         'Ringkasan' => [
             ['label' => 'Dashboard', 'ikon' => 'home', 'href' => route('dashboard'), 'aktif' => request()->routeIs('dashboard')],
         ],
         'Data Alumni' => [
-            ['label' => 'Data Alumni', 'ikon' => 'users', 'href' => '#'],
-            ['label' => 'Program Studi', 'ikon' => 'file', 'href' => '#'],
+            ['label' => 'Data Alumni', 'ikon' => 'users', 'href' => $alumniHref, 'aktif' => $alumniAktif],
+            ['label' => 'Program Studi', 'ikon' => 'file', 'href' => $rute('prodi.index'), 'aktif' => request()->routeIs('prodi.*')],
         ],
         'Operasional' => [
-            ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => '#', 'badge' => null],
-            ['label' => 'Laporan dan Grafik', 'ikon' => 'clipboard', 'href' => '#'],
-            ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => '#'],
-            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => route('sampah'), 'aktif' => request()->routeIs('sampah')],
+            ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => $rute('verifikasi.index'), 'aktif' => request()->routeIs('verifikasi.*'), 'badge' => null],
+            ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => $rute('activity-logs.index'), 'aktif' => request()->routeIs('activity-logs.*')],
+            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => route('sampah'), 'aktif' => request()->routeIs('sampah') || request()->routeIs('sampah.*')],
         ],
         'Administrasi' => array_filter([
             $pengguna->isSuperAdmin()
                 ? [
                     'label' => 'Kelola Admin',
                     'ikon' => 'shield',
-                    'href' => Route::has('akun.index') ? route('akun.index') : '#',
+                    'href' => $rute('akun.index'),
                     'aktif' => request()->routeIs('akun.*'),
                     'badge' => \App\Models\User::where('status', \App\Models\User::STATUS_PENDING)->count() ?: null,
                 ]
@@ -56,7 +65,13 @@
     </nav>
 
     <div class="sb-user">
-        <div class="avatar avatar-xs">{{ $pengguna->initials() }}</div>
+        <div class="avatar avatar-xs">
+            @if ($pengguna->foto)
+                <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}">
+            @else
+                {{ $pengguna->initials() }}
+            @endif
+        </div>
         <div>
             <strong>{{ $pengguna->name }}</strong>
             <span>{{ $pengguna->roleLabel() }}</span>

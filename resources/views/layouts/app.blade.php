@@ -17,12 +17,18 @@
             <header class="page-head">
                 <div>
                     <nav class="breadcrumb" aria-label="Breadcrumb">
-                        Fakultas Teknik <span class="sep">›</span> <strong>@yield('breadcrumb')</strong>
+                        Fakultas Teknik &nbsp;&gt;&nbsp; <strong>@yield('breadcrumb')</strong>
                     </nav>
-                    <h1 class="page-title">@yield('judul')</h1>
+                    <h1 class="page-title" data-text="@yield('judul')">@yield('judul')</h1>
                     <p class="page-sub">@yield('subjudul')</p>
                 </div>
-                <div class="avatar avatar-sm" title="{{ auth()->user()->name }}">{{ auth()->user()->initials() }}</div>
+                <div class="avatar avatar-sm" title="{{ auth()->user()->name }}">
+                    @if (auth()->user()->foto)
+                        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="Foto {{ auth()->user()->name }}">
+                    @else
+                        {{ auth()->user()->initials() }}
+                    @endif
+                </div>
             </header>
 
             @yield('content')

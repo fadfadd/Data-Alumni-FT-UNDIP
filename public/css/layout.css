@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap');
 :root {
     --navy: #0b2454;
     --navy-tua: #071a40;
@@ -632,4 +632,148 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     min-width: 245px !important;
     max-width: 245px !important;
     flex: 0 0 245px !important;
+}
+
+
+
+/* ---------- Foto profil ---------- */
+.form-foto { margin: 0; flex: 0 0 auto; }
+.avatar-unggah { position: relative; padding: 0; border: 0; overflow: hidden; font: inherit; cursor: pointer; }
+.avatar-unggah img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-kamera {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    background: rgba(11, 36, 84, 0.6);
+    color: #fff;
+}
+.avatar-kamera svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+.avatar-unggah:hover .avatar-kamera,
+.avatar-unggah:focus-visible .avatar-kamera { display: grid; }
+
+/* Foto di dalam bundaran avatar (header dan sidebar) */
+.avatar { overflow: hidden; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ================= Samakan dengan Dashboard ================= */
+
+/* Font + warna teks sekunder (hanya area isi, sidebar tidak disentuh) */
+.app-main, .app-main * { font-family: "Alexandria", system-ui, sans-serif; }
+.app-main { --teks-redup: #989898; --navy: #0b2852; }
+
+/* Area isi: tanpa zoom, padding 24px 36px, gradasi kanan atas */
+.app-main {
+    zoom: 1;
+    position: relative;
+    isolation: isolate;
+    padding: 1.5rem 2.25rem;
+    background: #fff;
+}
+.app-main::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 500px;
+    height: 200px;
+    background: radial-gradient(ellipse at 95% 0%, rgba(23, 71, 127, 0.35) 0%, rgba(246, 206, 98, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
+    pointer-events: none;
+    z-index: -1;
+}
+@media (max-width: 760px) {
+    .app-main { padding: 1rem; }
+}
+
+/* Kepala halaman */
+.page-head { margin-bottom: 1.25rem; }
+.breadcrumb { font-size: 11.5px; font-weight: 400; color: #989898; margin-bottom: 6px; }
+.breadcrumb strong { color: #dfb848; font-weight: 600; }
+.page-sub { margin: 4px 0 0; font-size: 12.5px; font-weight: 400; color: #989898; }
+.page-head .avatar-sm {
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+    font-weight: 600;
+    background: linear-gradient(180deg, #09244b, #16457c);
+}
+
+/* Judul halaman: teknik yang sama dengan Dashboard (butuh atribut data-text di layout) */
+.page-title {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+}
+.page-title[data-text] {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0;
+    paint-order: normal;
+    text-shadow: none;
+    background: none;
+    filter: none;
+    user-select: none;
+}
+.page-title[data-text]::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    -webkit-text-stroke: 6px #fff;
+    -webkit-text-fill-color: #fff;
+    filter: drop-shadow(0 2px 5px rgba(11, 40, 82, 0.16));
+}
+.page-title[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, #1b5294 0%, #082145 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Kartu putih: radius, bayangan, padding seperti panel Dashboard */
+.kartu, .stat {
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 8px 26px rgba(11, 40, 82, 0.09);
+}
+.kartu { padding: 1.75rem; border-radius: 18px; }
+.kartu.kartu-tabel { padding: 0; }
+.stat { padding: 1rem 1.25rem; border-radius: 14px; }
+.grid-profil { gap: 1.5rem; margin-bottom: 1.75rem; }
+.statistik { gap: 1.25rem; margin-bottom: 1.75rem; }
+
+/* Judul dan subjudul kartu */
+.judul-kartu { font-size: 15px; font-weight: 700; color: #0b2852; }
+.sub-kartu { margin-top: 2px; font-size: 11.5px; }
+.judul-seksi { margin: 1.75rem 0 0.75rem; font-size: 15px; font-weight: 700; }
+
+/* Gradasi tombol, pil, dan item aktivitas */
+.pill-emas, .pill-link {
+    background: linear-gradient(180deg, #ffe58f, #f4ca56);
+    box-shadow: 0 4px 12px rgba(223, 184, 72, 0.35);
+}
+.pill-navy { background: linear-gradient(180deg, #09244b, #17477f); }
+.btn-isi, .btn-simpan { background: linear-gradient(180deg, #09244b, #17477f); }
+.btn-keluar { background: linear-gradient(180deg, #c81414, #990d0d); }
+.aktivitas-item {
+    background: linear-gradient(180deg, #082246, #15447b);
+    border: 1px solid #1e4e87;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(11, 40, 82, 0.14);
+}
+.aktivitas-item .jenis {
+    display: inline-block;
+    background: linear-gradient(180deg, #ffe48a, #e7ba43);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }

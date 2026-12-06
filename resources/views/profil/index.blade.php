@@ -40,10 +40,32 @@
     <div class="pesan-sukses pesan-halaman">{{ session('status_nama') }}</div>
 @endif
 
+@if (session('status_foto'))
+    <div class="pesan-sukses pesan-halaman">{{ session('status_foto') }}</div>
+@endif
+
+@error('foto')
+    <div class="pesan-galat pesan-halaman">{{ $message }}</div>
+@enderror
+
 <div class="grid-profil">
     <section class="kartu">
         <div class="profil-atas">
-            <div class="avatar avatar-lg">{{ $user->initials() }}</div>
+            <form method="POST" action="{{ route('profil.foto') }}" enctype="multipart/form-data" class="form-foto" id="form-foto">
+                @csrf
+                @method('PUT')
+                <input type="file" name="foto" id="input-foto" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" class="avatar avatar-lg avatar-unggah" id="btn-foto" title="Ganti foto profil" aria-label="Ganti foto profil">
+                    @if ($user->foto)
+                        <img src="{{ asset('storage/' . $user->foto) }}" alt="Foto profil {{ $user->name }}">
+                    @else
+                        {{ $user->initials() }}
+                    @endif
+                    <span class="avatar-kamera" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+                    </span>
+                </button>
+            </form>
             <div>
                 <div class="nama-baris" id="nama-tampil" @if ($errors->has('name')) hidden @endif>
                     <h2 class="profil-nama">{{ $user->name }}</h2>
@@ -184,6 +206,17 @@
     document.getElementById('batal-nama').addEventListener('click', function () {
         formNama.hidden = true;
         namaTampil.hidden = false;
+    });
+
+    // Foto profil: klik bundaran, pilih file, langsung terunggah
+    var inputFoto = document.getElementById('input-foto');
+    document.getElementById('btn-foto').addEventListener('click', function () {
+        inputFoto.click();
+    });
+    inputFoto.addEventListener('change', function () {
+        if (inputFoto.files.length > 0) {
+            document.getElementById('form-foto').submit();
+        }
     });
 </script>
 @endsection
