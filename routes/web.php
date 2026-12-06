@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SampahController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -30,7 +31,34 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+
+    Route::get('/dashboard', function () {
+        $totalAlumni = DB::table('alumnis')->count();
+
+        $lulusan2007 = DB::table('alumnis')
+            ->where('tahun_lulus', 2007)
+            ->count();
+
+        $perProdi = DB::table('alumnis')
+            ->select('program_studi', DB::raw('count(*) as total'))
+            ->groupBy('program_studi')
+            ->orderByDesc('total')
+            ->get();
+
+        $perTahun = DB::table('alumnis')
+            ->whereNotNull('tahun_lulus')
+            ->select('tahun_lulus', DB::raw('count(*) as total'))
+            ->groupBy('tahun_lulus')
+            ->orderBy('tahun_lulus')
+            ->get();
+
+        $alumniTerbaru = DB::table('alumnis')
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        return view('dashboard', compact('totalAlumni', 'lulusan2007', 'perProdi', 'perTahun', 'alumniTerbaru'));
+    })->name('dashboard');
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
