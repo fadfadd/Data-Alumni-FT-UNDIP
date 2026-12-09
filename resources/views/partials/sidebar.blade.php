@@ -62,5 +62,5 @@
             <span>{{ $pengguna->roleLabel() }}</span>
         </div>
     </div>
-    <p class="sb-foot">SIGMA {{ now()->year }}</p>
+    <p class="sb-foot">Copyright © Fakultas Teknik Universitas Diponegoro {{ now()->year }}</p>
 </aside>
