@@ -29,6 +29,8 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
+});
+
 Route::get('/', function () {
     return redirect()->route('alumni.index');
 });
@@ -80,10 +82,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
     Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])->name('profil.foto');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
-
-    // Data Alumni (filter)
-    Route::view('/alumni', 'alumni.index')->name('alumni');
-
+    
+    // Program Studi (tampilan dulu, backend menyusul)
+    Route::view('/program-studi', 'prodi.index')->name('prodi.index');
+    
     // Sampah
     Route::get('/sampah', [SampahController::class, 'index'])->name('sampah');
     Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])->name('sampah.pulihkan');

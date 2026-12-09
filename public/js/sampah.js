@@ -1,4 +1,5 @@
-let currentRole = 'superadmin';
+// Peran dari akun login (dikirim oleh index.blade.php). Kalau tidak ada, pakai peran terbatas.
+let currentRole = window.SAMPAH_ROLE === 'superadmin' ? 'superadmin' : 'admin_universitas';
 let itemsPerPage = 10; // Default: 10 data per halaman
 let currentPage = 1;
 
@@ -46,16 +47,6 @@ const restoreAllBtn = document.getElementById('restoreAllBtn');
 const emptyTrashBtn = document.getElementById('emptyTrashBtn');
 const emptyTrashIcon = document.getElementById('emptyTrashIcon');
 const adminUnivNoticeBanner = document.getElementById('adminUnivNoticeBanner');
-
-// Role Switcher Elements
-const switchRoleCardBtn = document.getElementById('switchRoleCardBtn');
-const roleTogglePill = document.getElementById('roleTogglePill');
-const roleToggleLabel = document.getElementById('roleToggleLabel');
-const roleDot = document.getElementById('roleDot');
-const sidebarAvatar = document.getElementById('sidebarAvatar');
-const sidebarAdminName = document.getElementById('sidebarAdminName');
-const sidebarAdminRole = document.getElementById('sidebarAdminRole');
-const topHeaderAvatar = document.getElementById('topHeaderAvatar');
 
 // Date Dropdown Elements
 const customDateDropdown = document.getElementById('customDateDropdown');
@@ -334,12 +325,6 @@ function applyRoleUI() {
     const isSuperAdmin = currentRole === 'superadmin';
 
     if (isSuperAdmin) {
-        if (sidebarAvatar) sidebarAvatar.textContent = 'DP';
-        if (topHeaderAvatar) topHeaderAvatar.textContent = 'Dp';
-        if (sidebarAdminName) sidebarAdminName.textContent = 'Dr. Ratna Puspita';
-        if (sidebarAdminRole) sidebarAdminRole.textContent = 'Super Admin';
-        roleToggleLabel.textContent = 'Mode: Super Admin';
-        roleDot.className = 'w-2 h-2 rounded-full bg-[#0B2852]';
 
         adminUnivNoticeBanner.classList.add('hidden');
 
@@ -347,12 +332,6 @@ function applyRoleUI() {
         emptyTrashBtn.className = 'btn-kosongkan-sampah px-5 py-2.5 text-[12px] font-semibold flex items-center gap-2.5 cursor-pointer';
         emptyTrashIcon.setAttribute('class', 'w-4 h-4 text-[#E6BE4F] shrink-0');
     } else {
-        if (sidebarAvatar) sidebarAvatar.textContent = 'RK';
-        if (topHeaderAvatar) topHeaderAvatar.textContent = 'RK';
-        if (sidebarAdminName) sidebarAdminName.textContent = 'Rina Kusuma';
-        if (sidebarAdminRole) sidebarAdminRole.textContent = 'Admin Universitas';
-        roleToggleLabel.textContent = 'Mode: Admin Universitas';
-        roleDot.className = 'w-2 h-2 rounded-full bg-[#E6BE4F]';
 
         adminUnivNoticeBanner.classList.remove('hidden');
 
@@ -364,14 +343,6 @@ function applyRoleUI() {
     trashItems.forEach(item => item.armedAction = null);
     renderTrashList();
 }
-
-function toggleRole() {
-    currentRole = currentRole === 'superadmin' ? 'admin_universitas' : 'superadmin';
-    applyRoleUI();
-}
-
-if (switchRoleCardBtn) switchRoleCardBtn.addEventListener('click', toggleRole);
-roleTogglePill.addEventListener('click', toggleRole);
 
 function getFilteredAndSortedItems() {
     const keyword = searchTrashInput.value.trim().toLowerCase();

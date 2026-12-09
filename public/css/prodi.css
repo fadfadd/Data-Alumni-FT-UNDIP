@@ -1,0 +1,149 @@
+/* =========================================================
+   Halaman Program Studi - semua aturan di-scope ke .prodi-page
+   supaya tidak mengubah halaman lain. Sidebar, header, dan
+   judul halaman dikerjakan oleh layouts/app.blade.php.
+   ========================================================= */
+
+/* Dasar (pengganti preflight Tailwind, hanya di halaman Program Studi) */
+:where(.prodi-page) *,
+:where(.prodi-page) *::before,
+:where(.prodi-page) *::after {
+    box-sizing: border-box;
+    border: 0 solid #E5E7EB;
+}
+:where(.prodi-page) button { background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+:where(.prodi-page) :is(input, select, textarea) { font: inherit; color: inherit; margin: 0; }
+:where(.prodi-page) :is(h1, h2, h3, p) { margin: 0; font-size: inherit; font-weight: inherit; }
+
+/* Tombol Tambah Program Studi */
+.prodi-page .btn-tambah {
+    background: linear-gradient(135deg, #F5D26B 0%, #E7BE53 100%);
+    box-shadow: 0 4px 14px rgba(231, 190, 83, 0.38);
+    transition: all 0.2s ease;
+}
+
+.prodi-page .btn-tambah:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+}
+
+/* Kartu Program Studi */
+.prodi-page .prodi-card {
+    background: #FFFFFF;
+    border: 1.5px solid #133B70;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(11, 40, 82, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prodi-page .prodi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(11, 40, 82, 0.11);
+}
+
+/* Badge kode PWS */
+.prodi-page .pws-badge {
+    background: linear-gradient(180deg, #E8F0FC 0%, #D6E4F8 100%);
+    color: #11386B;
+    border-radius: 10px;
+}
+
+/* Kotak statistik dalam kartu */
+.prodi-page .prodi-stat-box {
+    background: linear-gradient(180deg, #09244B 0%, #16457C 100%);
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(11, 40, 82, 0.14);
+}
+
+/* Angka kuning gradasi dalam kartu */
+.prodi-page .stat-number-grad {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #FFE48A 0%, #E7BA43 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+/* Progress bar emas */
+.prodi-page .progress-gold-bar {
+    background: linear-gradient(90deg, #E5B942 0%, #F7D774 100%);
+}
+
+.prodi-page .design-input {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #D5DEE9;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #4A5568;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prodi-page .design-input::placeholder {
+    color: #8E9BAE;
+    font-weight: 400;
+}
+
+.prodi-page .design-input:focus {
+    outline: none;
+    border-color: #0B2852;
+    color: #0B2852;
+    box-shadow: 0 0 0 2.5px rgba(11, 40, 82, 0.08);
+}
+
+.prodi-page .design-select {
+    appearance: none;
+    color: #4A5568;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 38px;
+}
+
+/* Tombol Utama Modal Tambah & Ubah (Tanpa Stroke) */
+.prodi-page .btn-modal-navy {
+    background: linear-gradient(180deg, #0D2E5E 0%, #092246 100%);
+    border: none;
+    box-shadow: 0 2px 6px rgba(11, 40, 82, 0.22);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 10px 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.prodi-page .btn-modal-navy:hover {
+    background: linear-gradient(180deg, #133B70 0%, #0B2852 100%);
+}
+
+/* Tombol Utama Modal Hapus dengan Stroke */
+.prodi-page .btn-modal-danger {
+    background: #FDF2F2;
+    border: 1.5px solid #F5C2C2;
+    color: #D94E4E;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 10px 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.prodi-page .btn-modal-danger:hover {
+    background: #FCE6E6;
+    border-color: #ECA8A8;
+}
