@@ -5,8 +5,11 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\SampahController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\VerifikasiAlumniController;
 
 Route::redirect('/', '/login');
 
@@ -26,6 +29,22 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
+});
+
+Route::get('/', function () {
+    return redirect()->route('alumni.index');
+});
+
+Route::resource('alumni', AlumniController::class)->parameters([
+    'alumni' => 'alumni'
+
+]);
+
+Route::prefix('verifikasi-data')->name('verifikasi.')->group(function () {
+    Route::get('/', [VerifikasiAlumniController::class, 'index'])->name('index');
+    Route::post('/import', [VerifikasiAlumniController::class, 'import'])->name('import');
+    Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])->name('terima');
+    Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])->name('tolak');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -61,9 +80,23 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
+    Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])->name('profil.foto');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
+    
+    // Program Studi (tampilan dulu, backend menyusul)
+    Route::view('/program-studi', 'prodi.index')->name('prodi.index');
+    
+    // Sampah
+    Route::get('/sampah', [SampahController::class, 'index'])->name('sampah');
+    Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])->name('sampah.pulihkan');
+    Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])->name('sampah.pulihkan-semua');
 
     // Hanya Super Admin
+    Route::middleware('super_admin')->group(function () {
+        Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])->name('sampah.hapus');
+        Route::delete('/sampah/kosongkan', [SampahController::class, 'kosongkan'])->name('sampah.kosongkan');
+    });
+
     Route::middleware('super_admin')->prefix('kelola-admin')->name('akun.')->group(function () {
         Route::get('/', [KelolaAdminController::class, 'index'])->name('index');
         Route::post('/{user}/konfirmasi', [KelolaAdminController::class, 'konfirmasi'])->name('konfirmasi');
