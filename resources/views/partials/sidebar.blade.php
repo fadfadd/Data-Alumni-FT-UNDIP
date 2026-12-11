@@ -24,7 +24,7 @@
         'Operasional' => [
             ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => $rute('verifikasi.index'), 'aktif' => request()->routeIs('verifikasi.*'), 'badge' => null],
             ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => $rute('activity-logs.index'), 'aktif' => request()->routeIs('activity-logs.*')],
-            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => $rute('sampah.index'), 'aktif' => request()->routeIs('sampah.*')],
+            ['label' => 'Sampah', 'ikon' => 'trash', 'href' => route('sampah'), 'aktif' => request()->routeIs('sampah') || request()->routeIs('sampah.*')],
         ],
         'Administrasi' => array_filter([
             $pengguna->isSuperAdmin()
