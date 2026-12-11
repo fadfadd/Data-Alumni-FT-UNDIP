@@ -36,14 +36,12 @@
             <header class="page-head">
 
                 <div>
-
                     <nav class="breadcrumb" aria-label="Breadcrumb">
                         Fakultas Teknik
                         <span class="sep">›</span>
                         <strong>@yield('breadcrumb', 'Dashboard')</strong>
                     </nav>
 
-                    {{-- Judul untuk halaman lain yang menggunakan layout ini --}}
                     @hasSection('judul')
                         <h1 class="page-title">@yield('judul')</h1>
                     @endif
@@ -51,17 +49,18 @@
                     @hasSection('subjudul')
                         <p class="page-sub">@yield('subjudul')</p>
                     @endif
-
                 </div>
 
-                {{-- AVATAR PENGGUNA --}}
-                <div
-                    class="avatar avatar-sm"
-                    title="{{ auth()->user()?->name ?? 'Pengguna' }}"
-                >
-                    {{ auth()->user()?->initials() ?? 'U' }}
-                </div>
+                <div class="page-head-actions">
+                    <div
+                        class="avatar avatar-sm"
+                        title="{{ auth()->user()?->name ?? 'Pengguna' }}"
+                    >
+                        {{ auth()->user()?->initials() ?? 'U' }}
+                    </div>
 
+                    @yield('page-actions')
+                </div>
             </header>
 
             {{-- ISI HALAMAN --}}

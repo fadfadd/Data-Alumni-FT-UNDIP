@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,8 +20,10 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -46,8 +49,7 @@ class LoginController extends Controller
 
         $user = Auth::user();
 
-        // Status baru dicek SETELAH password benar, supaya orang luar
-        // tidak bisa menebak email siapa saja yang terdaftar.
+        // Periksa status akun setelah password benar
         if (! $user->isActive()) {
             Auth::logout();
 
@@ -58,19 +60,41 @@ class LoginController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
-        $user->forceFill(['last_login_at' => now()])->save();
+
+        $user->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
+        // CATAT AKTIVITAS LOGIN
+        $activityLogger->log(
+            'auth.login',
+            'Pengguna berhasil login.'
+        );
 
         return redirect()->intended(route('dashboard'));
     }
 
-    public function destroy(Request $request): RedirectResponse
-    {
+    public function destroy(
+        Request $request,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
+        // CATAT AKTIVITAS LOGOUT SEBELUM SESSION DIHAPUS
+        if ($request->user()) {
+            $activityLogger->log(
+                'auth.logout',
+                'Pengguna berhasil logout.'
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda telah keluar.');
+        return redirect()
+            ->route('login')
+            ->with('status', 'Anda telah keluar.');
     }
 
     private function pesanStatus(string $status): string

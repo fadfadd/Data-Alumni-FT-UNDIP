@@ -14,7 +14,8 @@
         'Operasional' => [
             ['label' => 'Verifikasi Data', 'ikon' => 'check', 'href' => '#', 'badge' => null],
             ['label' => 'Laporan dan Grafik', 'ikon' => 'clipboard', 'href' => '#'],
-            ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => '#'],
+            ['label' => 'Riwayat Aktivitas', 'ikon' => 'clock', 'href' => route('activity-logs.index'), 'aktif' => request()->routeIs('activity-logs.*')],
+            ['label' => 'Pengaturan', 'ikon' => 'settings', 'href' => '#'],
             ['label' => 'Sampah', 'ikon' => 'trash', 'href' => '#'],
         ],
         'Administrasi' => array_filter([

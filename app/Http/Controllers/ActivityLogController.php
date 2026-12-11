@@ -173,7 +173,9 @@ class ActivityLogController extends Controller
                         ?? ucfirst($actionKey);
 
                     fputcsv($output, array_map($safeValue, [
-                        $activity->created_at?->format('d/m/Y H:i:s'),
+                        $activity->created_at?->copy()
+                            ->setTimezone('Asia/Jakarta')
+                            ->format('d/m/Y H:i:s'),
                         $actor,
                         $actionLabel,
                         $subject,

@@ -5,6 +5,24 @@
 
 @section('breadcrumb', 'Riwayat Aktivitas')
 
+@section('judul')
+    <span class="activity-title-row">
+        Riwayat Aktivitas
+        <span class="locked-badge">🔒 Terkunci</span>
+    </span>
+@endsection
+
+@section('subjudul', 'Catatan setiap tindakan pada aplikasi. Catatan ini tidak dapat diubah atau dihapus siapa pun.')
+
+@section('page-actions')
+    <a
+        href="{{ route('activity-logs.export', request()->only(['from', 'to', 'actor', 'action'])) }}"
+        class="activity-btn-export"
+    >
+        Ekspor
+    </a>
+@endsection
+
 @push('styles')
 <style>
     .activity-page {
@@ -12,25 +30,12 @@
         color: #172b4d;
     }
 
-    /* HEADER */
-    .activity-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 20px;
-        margin-bottom: 24px;
-    }
-
-    .activity-heading h1 {
+    /* JUDUL DAN HEADER */
+    .activity-title-row {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        margin: 0 0 9px;
-        color: #173966;
-        font-size: 32px;
-        font-weight: 800;
-        letter-spacing: -1px;
     }
 
     .locked-badge {
@@ -41,17 +46,24 @@
         border-radius: 20px;
         background: #f1f3f6;
         color: #7b8798;
-        font-size: 10px;
+        font-family: "Montserrat", sans-serif;
+        font-size: 11px;
         font-weight: 600;
         letter-spacing: 0;
+        white-space: nowrap;
+
+        /* Tidak ikut outline dan shadow judul */
+        -webkit-text-stroke: 0;
+        -webkit-text-fill-color: #7b8798;
+        filter: none;
+        text-shadow: none;
     }
 
-    .activity-subtitle {
-        max-width: 570px;
-        margin: 0;
-        color: #9299a5;
-        font-size: 14px;
-        line-height: 1.6;
+    .page-head-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
     }
 
     .activity-btn-export {
@@ -60,16 +72,19 @@
         justify-content: center;
         gap: 8px;
         min-width: 112px;
-        padding: 12px 18px;
-        margin-top: 48px;
+        height: 44px;
+        padding: 0 18px;
+        margin-top: 24px;
         border: none;
         border-radius: 15px;
         background: #fff;
         color: #173966;
         box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+        font-family: "Montserrat", sans-serif;
         font-size: 14px;
         font-weight: 700;
         text-decoration: none;
+        white-space: nowrap;
         transition: .2s;
     }
 
@@ -117,7 +132,7 @@
         box-shadow: 0 0 0 3px rgba(255, 255, 255, .18);
     }
 
-    /* TABLE */
+    /* TABEL */
     .activity-card {
         overflow: hidden;
         border: 1px solid #edf0f4;
@@ -223,11 +238,7 @@
         color: #71829b !important;
     }
 
-    .activity-change {
-        min-width: 150px;
-    }
-
-    /* ACTION BADGES */
+    /* BADGE AKSI */
     .activity-badge {
         display: inline-block;
         padding: 4px 9px;
@@ -318,7 +329,7 @@
         font-size: 14px;
     }
 
-    /* TABLE FOOTER */
+    /* FOOTER TABEL */
     .activity-footer {
         display: flex;
         align-items: center;
@@ -356,6 +367,7 @@
         color: #b2bdcb;
     }
 
+    /* CATATAN BAWAH */
     .activity-note {
         display: flex;
         justify-content: space-between;
@@ -365,19 +377,22 @@
         font-size: 10px;
     }
 
+    /* RESPONSIVE */
     @media (max-width: 1000px) {
         .activity-filter {
             gap: 16px;
         }
-
-        .activity-heading h1 {
-            font-size: 29px;
-        }
     }
 
     @media (max-width: 750px) {
-        .activity-header {
+        .page-head {
             flex-direction: column;
+        }
+
+        .page-head-actions {
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
         }
 
         .activity-btn-export {
@@ -399,13 +414,13 @@
             gap: 14px;
         }
 
-        .activity-heading h1 {
-            font-size: 25px;
-        }
-
         .activity-footer {
             align-items: flex-start;
             flex-direction: column;
+        }
+
+        .activity-title-row {
+            gap: 8px;
         }
     }
 </style>
@@ -414,30 +429,6 @@
 @section('content')
 
 <div class="activity-page">
-
-    <!-- HEADER -->
-    <div class="activity-header">
-
-        <div class="activity-heading">
-            <h1>
-                Riwayat Aktivitas
-                <span class="locked-badge">🔒 Terkunci</span>
-            </h1>
-
-            <p class="activity-subtitle">
-                Catatan setiap tindakan pada aplikasi.
-                Catatan ini tidak dapat diubah atau dihapus siapa pun.
-            </p>
-        </div>
-
-        <a
-            href="{{ route('activity-logs.export', request()->only(['from', 'to', 'actor', 'action'])) }}"
-            class="activity-btn-export"
-        >
-            Ekspor
-        </a>
-
-    </div>
 
     <!-- FILTER -->
     <form
@@ -546,24 +537,36 @@
 
                             $actionLabels = [
                                 'created' => 'Tambah',
+                                'create' => 'Tambah',
                                 'updated' => 'Ubah',
+                                'update' => 'Ubah',
                                 'deleted' => 'Hapus',
+                                'delete' => 'Hapus',
                                 'imported' => 'Import',
+                                'import' => 'Import',
                                 'exported' => 'Ekspor',
+                                'export' => 'Ekspor',
                                 'verified' => 'Verifikasi',
                                 'login' => 'Login',
+                                'logout' => 'Logout',
                                 'restored' => 'Pulihkan',
                                 'test' => 'Uji Coba',
                             ];
 
                             $badgeClasses = [
                                 'created' => 'badge-create',
+                                'create' => 'badge-create',
                                 'updated' => 'badge-update',
+                                'update' => 'badge-update',
                                 'deleted' => 'badge-delete',
+                                'delete' => 'badge-delete',
                                 'imported' => 'badge-import',
+                                'import' => 'badge-import',
                                 'exported' => 'badge-export',
+                                'export' => 'badge-export',
                                 'verified' => 'badge-verify',
                                 'login' => 'badge-login',
+                                'logout' => 'badge-login',
                             ];
 
                             $actionLabel = $actionLabels[$actionKey]
@@ -589,7 +592,7 @@
                         <tr>
 
                             <td class="activity-date">
-                                {{ $activity->created_at?->format('d M Y · H.i') }}
+                                {{ $activity->created_at?->copy()->setTimezone('Asia/Jakarta')->format('d M Y · H.i') }}
                             </td>
 
                             <td class="activity-actor">
@@ -689,7 +692,7 @@
 
         <span>
             Menampilkan aktivitas sejak
-            {{ $activities->last()?->created_at?->format('d M Y') ?? 'belum tersedia' }}
+            {{ $activities->last()?->created_at?->copy()->setTimezone('Asia/Jakarta')->format('d M Y') ?? 'belum tersedia' }}
             hingga hari ini.
         </span>
 
