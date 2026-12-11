@@ -11,15 +11,21 @@ class SampahController extends Controller
     public function index()
     {
         $items = Sampah::with('penghapus')->latest('dihapus_pada')->get()->map(fn ($s) => [
-            'id'        => (string) $s->id,
-            'initials'  => $this->inisial($s->nama),
-            'name'      => $s->nama,
-            'nim'       => $s->nim,
-            'prodi'     => $s->prodi ?? '-',
-            'category'  => $s->tipe === 'alumni' ? 'Alumni' : 'Program Studi',
-            'deletedBy' => $s->penghapus->name ?? '-',
-            'reason'    => $s->alasan ?? '-',
-            'deletedAt' => $s->dihapus_pada->locale('id')->translatedFormat('d M Y · H:i'),
+            'id'         => $s->id,
+            'initials'   => $this->inisial($s->nama),
+            'name'       => $s->nama,
+            'nim'        => $s->nim ?? '-',
+            'prodi'      => $s->prodi ?? '-',
+            'angkatan'   => $s->data['angkatan'] ?? '-',
+            'tahunLulus' => $s->data['tahun_lulus'] ?? '-',
+            'category'   => $s->tipe === 'alumni' ? 'Alumni' : 'Program Studi',
+            'deletedBy'  => $s->penghapus->name ?? '-',
+            'reason'     => $s->alasan ?? '-',
+            'deletedAt'  => $s->dihapus_pada->locale('id')->translatedFormat('j M Y'),
+            'dateISO'    => $s->dihapus_pada->format('Y-m-d'),
+            'timestamp'  => $s->dihapus_pada->getTimestamp() * 1000,
+            // Sisa hari sebelum dihapus otomatis (batas 30 hari)
+            'daysLeft'   => max(0, 30 - (int) floor(now()->diffInDays($s->dihapus_pada, true))),
         ]);
 
         return view('sampah.index', ['items' => $items]);

@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@section('title', 'Sampah')
+@section('breadcrumb', 'Sampah')
+@section('judul', 'Sampah')
+@section('subjudul', 'Data yang dihapus masih dapat dipulihkan. Penghapusan permanent hanya dapat dilakukan Superadmin')
+
+@section('content')
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -210,7 +216,7 @@
             border: 1px solid #EDF2F7;
             outline: none;
             color: #0B2852;
-            border-radius: 10px;
+            border-radius: 9999px;
             box-shadow: 0 4px 14px rgba(11, 40, 82, 0.08);
             transition: all 0.2s ease;
         }
@@ -228,7 +234,7 @@
             border: 0 !important;
             outline: none;
             color: #FFFFFF;
-            border-radius: 10px;
+            border-radius: 9999px;
             box-shadow: 0 4px 14px rgba(126, 0, 0, 0.24);
             transition: all 0.2s ease;
         }
@@ -242,14 +248,14 @@
             border: 0 !important;
             outline: none;
             color: rgba(255, 255, 255, 0.88);
-            border-radius: 10px;
+            border-radius: 9999px;
             box-shadow: none;
             cursor: not-allowed;
         }
         .role-notice-banner {
             background: #FFFBEB;
             border: 1px solid #FDE68A;
-            border-radius: 10px;
+            border-radius: 12px;
             color: #475569;
             animation: slideFade 0.2s ease;
         }
@@ -260,18 +266,21 @@
         .search-navy-box {
             background: linear-gradient(90deg, #0B2852 0%, #16477F 58%);
             border: 0 !important;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(11, 40, 82, 0.16);
+            border-radius: 32px;
+            box-shadow: 0 10px 26px rgba(11, 40, 82, 0.28), 0 4px 10px rgba(11, 40, 82, 0.16);
+        }
+        .search-input-gold {
+            box-shadow: 0 4px 12px rgba(5, 20, 44, 0.24);
         }
         .search-input-gold:focus,
         .search-input-gold.is-open {
             outline: none;
-            box-shadow: 0 0 0 1.5px #DFB848;
+            box-shadow: 0 0 0 1.5px #DFB848, 0 6px 16px rgba(5, 20, 44, 0.3);
         }
         .custom-dropdown-menu {
             background: #FFFFFF;
             border: 1px solid #E8EDF3;
-            border-radius: 10px;
+            border-radius: 16px;
             box-shadow: 0 12px 28px rgba(11, 40, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
             transform-origin: top right;
             animation: dropdownFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -279,7 +288,7 @@
         .custom-dropdown-menu-up {
             background: #FFFFFF;
             border: 1px solid #E8EDF3;
-            border-radius: 10px;
+            border-radius: 16px;
             box-shadow: 0 -10px 26px rgba(11, 40, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
             transform-origin: bottom right;
             animation: dropdownFadeUp 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -295,89 +304,115 @@
         .content-box {
             background: #FFFFFF;
             border: 1px solid #E8EDF3;
-            border-radius: 12px;
+            border-radius: 16px;
             box-shadow: 0 2px 8px rgba(11, 40, 82, 0.03);
             overflow: hidden;
         }
-        .trash-row {
-            transition: background-color 0.15s ease;
-        }
-        .trash-row + .trash-row {
-            border-top: 1px solid #E8EDF3;
-        }
-        .box-selection-footer {
-            background: #FAFCFF;
-            border-top: 1px solid #E8EDF3;
-            animation: fadeInFooter 0.16s ease;
-        }
-        @keyframes fadeInFooter {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        .btn-row-restore {
+
+        /* ===== Kartu Item Sampah & Tombol Konfirmasi ===== */
+        .trash-item-card {
             background: #FFFFFF;
             border: 1px solid #E8EDF3;
+            border-radius: 16px;
+            box-shadow: 0 1px 4px rgba(11, 40, 82, 0.03);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+        }
+        .trash-item-card:hover {
+            border-color: #CBD5E1;
+            box-shadow: 0 4px 12px rgba(11, 40, 82, 0.06);
+        }
+        .trash-item-card.is-selected {
+            background: #F8FBFF;
+            border-color: #93C5FD;
+        }
+
+        /* Tombol Pill Pulihkan -> Bulat penuh (9999px), ada garis sebelum diklik, gradasi linear setelah diklik */
+        .btn-pill-restore {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
             color: #0B2852;
-            border-radius: 8px;
-            box-shadow: 0 1px 4px rgba(11, 40, 82, 0.06);
+            border-radius: 9999px;
             transition: all 0.18s ease;
         }
-        .btn-row-restore:hover:not(:disabled) {
+        .btn-pill-restore:hover:not(:disabled):not(.is-armed) {
             background: #F8FAFC;
             border-color: #CBD5E1;
         }
-        .btn-row-restore.is-armed:not(:disabled) {
-            background: #E2E8F0;
+        .btn-pill-restore.is-armed:not(:disabled) {
+            background: linear-gradient(180deg, #0B2852 0%, #16477F 100%);
             border: 0 !important;
-            color: #0B2852;
-            font-weight: 700;
-            box-shadow: 0 2px 4px rgba(11, 40, 82, 0.14);
+            outline: none !important;
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(11, 40, 82, 0.22);
         }
-        .btn-row-restore:disabled {
-            background: #F8FAFC;
-            border: 1px solid #E8EDF3;
-            color: #989898;
-            box-shadow: none;
-            opacity: 0.55;
+        .btn-pill-restore.is-armed:hover:not(:disabled) {
+            filter: brightness(1.06);
+            border: 0 !important;
+        }
+        .btn-pill-restore:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
         }
-        .btn-row-permanent {
+
+        /* Tombol Ikon Sampah -> Bulat penuh (9999px), ada garis sebelum diklik, tanpa garis setelah diklik */
+        .btn-icon-permanent {
             background: #FFFFFF;
-            border: 1px solid rgba(126, 0, 0, 0.28);
-            color: #7E0000;
-            border-radius: 8px;
-            box-shadow: 0 1px 4px rgba(126, 0, 0, 0.08);
+            border: 1px solid #E2E8F0;
+            color: #64748B;
+            border-radius: 9999px;
             transition: all 0.18s ease;
         }
-        .btn-row-permanent:hover:not(:disabled):not(.is-armed) {
+        .btn-icon-permanent:hover:not(:disabled):not(.is-armed) {
             background: #FFF5F5;
-            border-color: #7E0000;
-            color: #7E0000;
+            border-color: #FCA5A5;
+            color: #B91C1C;
         }
-        .btn-row-permanent.is-armed:not(:disabled) {
+        .btn-icon-permanent.is-armed:not(:disabled) {
             background: linear-gradient(180deg, #7E0000 0%, #DF0202 100%);
             border: 0 !important;
-            outline: none;
+            outline: none !important;
             color: #FFFFFF;
-            font-weight: 700;
-            box-shadow: 0 2px 4px rgba(126, 0, 0, 0.28);
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+            width: auto;
+            box-shadow: 0 2px 6px rgba(126, 0, 0, 0.26);
         }
-        .btn-row-permanent.is-armed:hover:not(:disabled) {
-            filter: brightness(1.05);
+        .btn-icon-permanent.is-armed:hover:not(:disabled) {
+            filter: brightness(1.06);
+            border: 0 !important;
         }
-        .btn-row-permanent:disabled {
-            background: #FAFAFA;
-            border: 1px solid #E8EDF3;
-            color: #B8B8B8;
-            box-shadow: none;
-            opacity: 0.55;
+        .btn-icon-permanent:disabled {
+            opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .box-selection-footer {
+            background: #FAFCFF;
+            border: 1px solid #E8EDF3;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(11, 40, 82, 0.04);
+            animation: fadeInFooter 0.16s ease;
+        }
+        @keyframes fadeInFooter {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-bulk-restore {
+            background: linear-gradient(180deg, #0B2852 0%, #16477F 100%);
+            border: 0 !important;
+            color: #FFFFFF;
+            border-radius: 9999px;
+            box-shadow: 0 2px 4px rgba(11, 40, 82, 0.22);
+            transition: all 0.18s ease;
+        }
+        .btn-bulk-restore:hover {
+            filter: brightness(1.06);
         }
         .btn-bulk-permanent {
             background: linear-gradient(180deg, #7E0000 0%, #DF0202 100%);
             border: 0 !important;
             color: #FFFFFF;
-            border-radius: 8px;
+            border-radius: 9999px;
             box-shadow: 0 2px 4px rgba(126, 0, 0, 0.24);
             transition: all 0.18s ease;
         }
@@ -419,6 +454,10 @@
             background: #989898;
             border-radius: 9999px;
         }
+
+        .app-main { display: none !important; }
+        .app { height: 0 !important; min-height: 0 !important; overflow: visible !important; }
+        body.app-body { min-height: 0 !important; }
     </style>
 </head>
 <body class="antialiased">
@@ -469,7 +508,7 @@
     <main class="main-content px-9 py-6">
         <div class="ambient-glow"></div>
 
-        <!-- HEADER SECTION (Dari Codingan Dashboard) -->
+        <!-- HEADER SECTION -->
         <div class="relative z-20 flex items-end justify-between gap-4 mb-5">
             <div>
                 <div class="text-[11.5px] font-normal text-[#989898] mb-1.5">
@@ -556,12 +595,12 @@
                     <svg class="w-4 h-4 text-[#989898] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
                     </svg>
-                    <input id="searchTrashInput" type="text" placeholder="Cari nama data yang dihapus..." class="search-input-gold w-full pl-11 pr-4 py-2.5 text-[12px] text-[#0B2852] placeholder-[#989898] bg-white border-0 rounded-lg transition">
+                    <input id="searchTrashInput" type="text" placeholder="Cari nama, NIM, atau prodi data yang dihapus..." class="search-input-gold w-full pl-11 pr-5 py-2.5 text-[12px] text-[#0B2852] placeholder-[#989898] bg-white border-0 rounded-full transition">
                 </div>
 
                 <!-- DROPDOWN FILTER TANGGAL -->
                 <div id="customDateDropdown" class="relative w-[196px] select-none">
-                    <button id="dateDropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-lg px-3.5 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
+                    <button id="dateDropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-full px-4 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
                         <span class="flex items-center gap-2 truncate">
                             <svg class="w-4 h-4 text-[#0B2852] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -578,13 +617,13 @@
 
                     <!-- Menu Popover Filter Tanggal -->
                     <div id="dateDropdownMenuList" role="listbox" class="custom-dropdown-menu hidden absolute right-0 top-[calc(100%+8px)] w-[235px] p-1.5 z-40">
-                        <button type="button" data-date-mode="newest" class="date-dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
+                        <button type="button" data-date-mode="newest" class="date-dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
                             <span>Tanggal Terbaru</span>
                             <svg class="date-check-icon w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
                         </button>
-                        <button type="button" data-date-mode="oldest" class="date-dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                        <button type="button" data-date-mode="oldest" class="date-dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                             <span>Tanggal Terlama</span>
                             <svg class="date-check-icon hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -594,7 +633,7 @@
                         <div class="my-1.5 border-t border-[#E8EDF3]"></div>
 
                         <!-- Opsi Filter Tanggal Spesifik -->
-                        <button type="button" id="openCustomDatePickerBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 transition cursor-pointer">
+                        <button type="button" id="openCustomDatePickerBtn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 transition cursor-pointer">
                             <span class="flex items-center gap-2">
                                 <svg class="w-3.5 h-3.5 text-[#0B2852]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -610,12 +649,12 @@
                         </button>
 
                         <!-- Sub-panel Pilih Tanggal Spesifik -->
-                        <div id="customDateInputPanel" class="hidden mt-1.5 p-2.5 bg-[#F8FAFC] rounded-lg border border-[#E8EDF3] space-y-2">
+                        <div id="customDateInputPanel" class="hidden mt-1.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E8EDF3] space-y-2">
                             <label class="block text-[10px] font-semibold text-[#64748B]">Pilih tanggal dihapus:</label>
-                            <input id="specificDateInput" type="date" class="w-full px-2.5 py-1.5 text-[11px] text-[#0B2852] bg-white border border-[#CBD5E1] rounded-md focus:outline-none focus:border-[#0B2852]">
+                            <input id="specificDateInput" type="date" class="w-full px-2.5 py-1.5 text-[11px] text-[#0B2852] bg-white border border-[#CBD5E1] rounded-lg focus:outline-none focus:border-[#0B2852]">
                             <div class="flex items-center justify-between gap-2 pt-1">
                                 <button type="button" id="resetSpecificDateBtn" class="text-[10.5px] font-medium text-[#64748B] hover:text-[#0B2852] cursor-pointer">Reset</button>
-                                <button type="button" id="applySpecificDateBtn" class="px-3 py-1 rounded-md bg-[#0B2852] text-white text-[10.5px] font-semibold hover:bg-[#17477F] transition cursor-pointer">Terapkan</button>
+                                <button type="button" id="applySpecificDateBtn" class="px-3 py-1 rounded-full bg-[#0B2852] text-white text-[10.5px] font-semibold hover:bg-[#17477F] transition cursor-pointer">Terapkan</button>
                             </div>
                         </div>
                     </div>
@@ -623,7 +662,7 @@
 
                 <!-- CUSTOM DROPDOWN JENIS DATA -->
                 <div id="customTypeDropdown" class="relative w-[176px] select-none">
-                    <button id="dropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-lg px-4 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
+                    <button id="dropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-full px-4 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
                         <span id="dropdownSelectedLabel">Semua Jenis</span>
                         <svg id="dropdownChevron" class="w-4 h-4 text-[#0B2852] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -632,19 +671,19 @@
 
                     <!-- Menu Popover -->
                     <div id="dropdownMenuList" role="listbox" class="custom-dropdown-menu hidden absolute right-0 top-[calc(100%+8px)] w-full p-1.5 z-40">
-                        <button type="button" data-value="Semua" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
+                        <button type="button" data-value="Semua" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
                             <span>Semua Jenis</span>
                             <svg class="check-icon w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
                         </button>
-                        <button type="button" data-value="Alumni" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                        <button type="button" data-value="Alumni" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                             <span>Alumni</span>
                             <svg class="check-icon hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
                         </button>
-                        <button type="button" data-value="Program Studi" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                        <button type="button" data-value="Program Studi" class="dropdown-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                             <span>Program Studi</span>
                             <svg class="check-icon hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -655,8 +694,8 @@
             </div>
         </section>
 
-        <!-- KOTAK TIPIS DAFTAR SAMPAH -->
-        <section id="trashListContainer" class="relative z-10 content-box mb-5"></section>
+        <!-- DAFTAR KARTU DATA TERHAPUS -->
+        <section id="trashListContainer" class="relative z-10 space-y-3 mb-5"></section>
 
         <!-- PAGINATION BAR -->
         <section id="paginationBar" class="relative z-20 flex flex-wrap items-center justify-between gap-4 px-1 mb-8 select-none">
@@ -668,7 +707,7 @@
 
             <!-- Kanan Paling Bawah: Pilihan Jumlah Data per Halaman -->
             <div id="perPageDropdownWrapper" class="relative select-none">
-                <button id="perPageTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="bg-white border border-[#E8EDF3] hover:border-[#CBD5E1] rounded-lg px-3.5 py-2 text-[11.5px] font-semibold text-[#0B2852] shadow-xs flex items-center gap-2.5 transition cursor-pointer">
+                <button id="perPageTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="bg-white border border-[#E8EDF3] hover:border-[#CBD5E1] rounded-full px-4 py-2 text-[11.5px] font-semibold text-[#0B2852] shadow-xs flex items-center gap-2.5 transition cursor-pointer">
                     <span id="perPageSelectedLabel">5 data per halaman</span>
                     <svg id="perPageChevron" class="w-3.5 h-3.5 text-[#0B2852] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -676,31 +715,31 @@
                 </button>
 
                 <div id="perPageMenuList" role="listbox" class="custom-dropdown-menu-up hidden absolute right-0 bottom-[calc(100%+8px)] w-[188px] p-1.5 z-40">
-                    <button type="button" data-per-page="5" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
+                    <button type="button" data-per-page="5" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-semibold text-[#0B2852] bg-[#EDF4FC] transition cursor-pointer">
                         <span>5 data per halaman</span>
                         <svg class="per-page-check w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                     </button>
-                    <button type="button" data-per-page="10" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                    <button type="button" data-per-page="10" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                         <span>10 data per halaman</span>
                         <svg class="per-page-check hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                     </button>
-                    <button type="button" data-per-page="15" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                    <button type="button" data-per-page="15" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                         <span>15 data per halaman</span>
                         <svg class="per-page-check hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                     </button>
-                    <button type="button" data-per-page="20" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                    <button type="button" data-per-page="20" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                         <span>20 data per halaman</span>
                         <svg class="per-page-check hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
                     </button>
-                    <button type="button" data-per-page="25" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
+                    <button type="button" data-per-page="25" class="per-page-option w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-[11.5px] font-medium text-[#0B2852] hover:bg-slate-100 mt-1 transition cursor-pointer">
                         <span>25 data per halaman</span>
                         <svg class="per-page-check hidden w-3.5 h-3.5 text-[#17477F]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -725,36 +764,41 @@
     </main>
 
     <script>
-        let isSuperAdmin = true;
+        // Peran dari akun yang sedang login
+        let isSuperAdmin = @json((bool) optional(auth()->user())->isSuperAdmin());
+
+        // Alamat dan token untuk menghubungi server (backend Sampah)
+        const CSRF_TOKEN = @json(csrf_token());
+        const SAMPAH_URL = {
+            pulihkan:      @json(route('sampah.pulihkan')),
+            pulihkanSemua: @json(route('sampah.pulihkan-semua')),
+            hapus:         @json(route('sampah.hapus')),
+            kosongkan:     @json(route('sampah.kosongkan')),
+        };
+
+        // Kirim perubahan ke server. Kalau gagal, muat ulang supaya tampilan sama dengan database.
+        async function kirimKeServer(metode, url, keys) {
+            try {
+                const res = await fetch(url, {
+                    method: metode,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                    },
+                    body: JSON.stringify({ keys: keys }),
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+            } catch (err) {
+                alert('Perubahan gagal disimpan ke server. Halaman akan dimuat ulang.');
+                location.reload();
+            }
+        }
         let itemsPerPage = 5;
         let currentPage = 1;
 
-        let trashItems = [
-            { id: 1, initials: 'RF', name: 'Arif Budiman', nim: '21050122200005', prodi: 'Teknik Kimia', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'dddddddddddd', deletedAt: '4 Des 2026 · 19.41', dateISO: '2026-12-04', timestamp: 1796413260000, checked: false, armedAction: null },
-            { id: 2, initials: 'RF', name: 'Reza Fahlevi', nim: '21030122200012', prodi: 'Teknik Mesin', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'salah input data wisuda', deletedAt: '4 Des 2026 · 18.25', dateISO: '2026-12-04', timestamp: 1796408700000, checked: false, armedAction: null },
-            { id: 3, initials: 'NA', name: 'Nadia Aulia Putri', nim: '21060121130045', prodi: 'Teknik Elektro', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'data ganda saat impor CSV', deletedAt: '4 Des 2026 · 15.10', dateISO: '2026-12-04', timestamp: 1796397000000, checked: false, armedAction: null },
-            { id: 4, initials: 'TI', name: 'Teknik Industri (Kurikulum 2018)', nim: 'PRODI-TI-2018', prodi: 'Departemen Teknik Industri', category: 'Program Studi', deletedBy: 'Dr. Ratna Puspita', reason: 'duplikat kode program studi lama', deletedAt: '4 Des 2026 · 10.41', dateISO: '2026-12-04', timestamp: 1796380860000, checked: false, armedAction: null },
-            { id: 5, initials: 'AN', name: 'Andi Saputra', nim: '21020122120011', prodi: 'Teknik Arsitektur', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'duplikat NIM pendaftaran yudisium', deletedAt: '3 Des 2026 · 15.20', dateISO: '2026-12-03', timestamp: 1796311200000, checked: false, armedAction: null },
-            { id: 6, initials: 'MI', name: 'Miftahul Jannah', nim: '21050122120018', prodi: 'Teknik Kimia', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'perubahan periode wisuda', deletedAt: '3 Des 2026 · 14.55', dateISO: '2026-12-03', timestamp: 1796309700000, checked: false, armedAction: null },
-            { id: 7, initials: 'SU', name: 'Siti Nurhaliza', nim: '21060121130022', prodi: 'Teknik Elektro', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'kesalahan unggah berkas ijazah', deletedAt: '3 Des 2026 · 14.30', dateISO: '2026-12-03', timestamp: 1796308200000, checked: false, armedAction: null },
-            { id: 8, initials: 'BA', name: 'Bintang Aulia', nim: '21030122120020', prodi: 'Teknik Mesin', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'data uji coba migrasi sistem', deletedAt: '2 Des 2026 · 16.10', dateISO: '2026-12-02', timestamp: 1796227800000, checked: false, armedAction: null },
-            { id: 9, initials: 'DI', name: 'Dimas Pratama', nim: '21050122200027', prodi: 'Teknik Sipil', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'salah klasifikasi program studi', deletedAt: '2 Des 2026 · 13.45', dateISO: '2026-12-02', timestamp: 1796219100000, checked: false, armedAction: null },
-            { id: 10, initials: 'KA', name: 'Karina Putri', nim: '21060121130031', prodi: 'Teknik Komputer', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'entri ganda dari admin departemen', deletedAt: '2 Des 2026 · 09.20', dateISO: '2026-12-02', timestamp: 1796203200000, checked: false, armedAction: null },
-            { id: 11, initials: 'FA', name: 'Fajar Ramadhan', nim: '21010121120014', prodi: 'Teknik Sipil', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'koreksi nomor seri ijazah', deletedAt: '1 Des 2026 · 16.05', dateISO: '2026-12-01', timestamp: 1796141100000, checked: false, armedAction: null },
-            { id: 12, initials: 'TS', name: 'Teknik Sipil (Kurikulum 2016)', nim: 'PRODI-TS-2016', prodi: 'Departemen Teknik Sipil', category: 'Program Studi', deletedBy: 'Dr. Ratna Puspita', reason: 'arsip kurikulum lama tidak aktif', deletedAt: '1 Des 2026 · 14.12', dateISO: '2026-12-01', timestamp: 1796134320000, checked: false, armedAction: null },
-            { id: 13, initials: 'RA', name: 'Raka Aditya Pratama', nim: '21070121140088', prodi: 'Teknik Industri', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'kesalahan tahun lulus pada spreadsheet', deletedAt: '30 Nov 2026 · 17.30', dateISO: '2026-11-30', timestamp: 1796059800000, checked: false, armedAction: null },
-            { id: 14, initials: 'DE', name: 'Dewi Kartika Sari', nim: '21080121130019', prodi: 'Teknik Lingkungan', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'duplikasi akun alumni', deletedAt: '30 Nov 2026 · 11.15', dateISO: '2026-11-30', timestamp: 1796037300000, checked: false, armedAction: null },
-            { id: 15, initials: 'IL', name: 'Ilham Maulana', nim: '21090121120004', prodi: 'Teknik Perkapalan', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'salah input IPK kumulatif', deletedAt: '29 Nov 2026 · 15.40', dateISO: '2026-11-29', timestamp: 1795966800000, checked: false, armedAction: null },
-            { id: 16, initials: 'SY', name: 'Syahla Khairunnisa', nim: '21100121130052', prodi: 'Teknik Geologi', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'data belum terverifikasi fakultas', deletedAt: '29 Nov 2026 · 09.50', dateISO: '2026-11-29', timestamp: 1795945800000, checked: false, armedAction: null },
-            { id: 17, initials: 'BI', name: 'Bima Sakti Nugroho', nim: '21110121140061', prodi: 'Teknik Geodesi', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'kesalahan impor batch Oktober', deletedAt: '28 Nov 2026 · 14.00', dateISO: '2026-11-28', timestamp: 1795874400000, checked: false, armedAction: null },
-            { id: 18, initials: 'TK', name: 'Teknik Komputer (Kurikulum 2017)', nim: 'PRODI-TK-2017', prodi: 'Departemen Teknik Komputer', category: 'Program Studi', deletedBy: 'Dr. Ratna Puspita', reason: 'kode prodi tergantikan kode baru', deletedAt: '28 Nov 2026 · 10.22', dateISO: '2026-11-28', timestamp: 1795861320000, checked: false, armedAction: null },
-            { id: 19, initials: 'AL', name: 'Alvin Wijaya', nim: '21120121130077', prodi: 'Teknik Komputer', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'perbaikan penulisan nama gelar', deletedAt: '27 Nov 2026 · 16.45', dateISO: '2026-11-27', timestamp: 1795797900000, checked: false, armedAction: null },
-            { id: 20, initials: 'PU', name: 'Putri Ayu Lestari', nim: '21040121120033', prodi: 'Perencanaan Wilayah dan Kota', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'duplikat entri manual', deletedAt: '27 Nov 2026 · 08.30', dateISO: '2026-11-27', timestamp: 1795768200000, checked: false, armedAction: null },
-            { id: 21, initials: 'HE', name: 'Hendra Gunawan', nim: '21030120120091', prodi: 'Teknik Mesin', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'penyesuaian data tracer study', deletedAt: '26 Nov 2026 · 13.15', dateISO: '2026-11-26', timestamp: 1795698900000, checked: false, armedAction: null },
-            { id: 22, initials: 'ME', name: 'Melati Kusumawardhani', nim: '21020120130040', prodi: 'Teknik Arsitektur', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'salah unggah foto profil alumni', deletedAt: '25 Nov 2026 · 11.10', dateISO: '2026-11-25', timestamp: 1795605000000, checked: false, armedAction: null },
-            { id: 23, initials: 'TE', name: 'Teknik Elektro (Konsentrasi Lama)', nim: 'PRODI-TE-OLD', prodi: 'Departemen Teknik Elektro', category: 'Program Studi', deletedBy: 'Dr. Ratna Puspita', reason: 'pembersihan data master program studi', deletedAt: '24 Nov 2026 · 15.00', dateISO: '2026-11-24', timestamp: 1795532400000, checked: false, armedAction: null },
-            { id: 24, initials: 'YI', name: 'Yusuf Ibrahim', nim: '21050120140015', prodi: 'Teknik Kimia', category: 'Alumni', deletedBy: 'Dr. Ratna Puspita', reason: 'data percobaan pelatihan admin', deletedAt: '23 Nov 2026 · 09.05', dateISO: '2026-11-23', timestamp: 1795424700000, checked: false, armedAction: null },
-        ];
+        // Data diambil dari database (tabel sampah) lewat SampahController@index
+        let trashItems = @json($items).map(item => ({ ...item, checked: false, armedAction: null }));
 
         let selectedType = 'Semua';
         let dateSortMode = 'newest';
@@ -1170,58 +1214,125 @@
                 const isRestoreArmed = !anyChecked && item.armedAction === 'restore';
                 const isPermanentArmed = !anyChecked && item.armedAction === 'permanent';
                 const disabledAttr = anyChecked ? 'disabled' : '';
+                const isUrgentExpiry = item.daysLeft <= 7;
 
-                const trashIconColor = anyChecked ? 'text-[#B8B8B8]' : (isPermanentArmed ? 'text-[#FFE18E]' : 'text-[#7E0000]');
+                const restoreIconColor = anyChecked ? 'text-[#989898]' : (isRestoreArmed ? 'text-[#FFE18E]' : 'text-[#0B2852]');
+
                 const permanentBtnHtml = isSuperAdmin ? `
-                    <button type="button" ${disabledAttr} onclick="handleTwoStepAction(event, ${item.id}, 'permanent')" class="action-two-step-btn btn-row-permanent ${isPermanentArmed ? 'is-armed' : ''} px-3.5 py-1.5 text-[10.5px] font-semibold flex items-center gap-1.5 ${anyChecked ? '' : 'cursor-pointer'}">
-                        ${getCustomTrashSvg(`w-3.5 h-3.5 ${trashIconColor} shrink-0`)}
-                        <span>${isPermanentArmed ? 'Konfirmasi Permanen' : 'Permanen'}</span>
+                    <button type="button" ${disabledAttr} onclick="handleTwoStepAction(event, ${item.id}, 'permanent')" title="Hapus permanen" aria-label="Hapus permanen ${item.name}" class="action-two-step-btn btn-icon-permanent ${isPermanentArmed ? 'is-armed' : ''} h-8 ${isPermanentArmed ? 'px-3.5 text-[11px] font-semibold' : 'w-8'} flex items-center justify-center gap-1.5 ${anyChecked ? '' : 'cursor-pointer'}">
+                        ${isPermanentArmed
+                            ? `${getCustomTrashSvg('w-3.5 h-3.5 text-[#FFE18E] shrink-0')}<span>Konfirmasi</span>`
+                            : getCustomTrashSvg('w-3.5 h-3.5 shrink-0')
+                        }
                     </button>
                 ` : '';
 
+                const angkatanBadgeHtml = item.angkatan && item.angkatan !== '-' ? `
+                    <span class="bg-[#F1F5F9] text-[#334155] text-[10.5px] font-medium px-2.5 py-0.5 rounded-full">
+                        Angkatan ${item.angkatan}
+                    </span>
+                ` : '';
+
+                const lulusBadgeHtml = item.tahunLulus && item.tahunLulus !== '-' ? `
+                    <span class="bg-[#F1F5F9] text-[#334155] text-[10.5px] font-medium px-2.5 py-0.5 rounded-full">
+                        Lulus ${item.tahunLulus}
+                    </span>
+                ` : '';
+
+                const categoryBadgeHtml = item.category === 'Program Studi' ? `
+                    <span class="bg-[#EBF2FF] text-[#17477F] text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full">
+                        Program Studi
+                    </span>
+                ` : '';
+
                 return `
-                <div class="trash-row ${item.checked ? 'bg-[#F8FBFF]' : 'hover:bg-[#FAFCFF]'} px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-start gap-4">
-                        <div class="pt-2.5">
+                <article class="trash-item-card ${item.checked ? 'is-selected' : ''} p-4">
+                    <div class="flex items-start gap-3.5">
+                        <!-- Checkbox -->
+                        <div class="pt-1.5">
                             <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck(${item.id})" class="custom-checkbox" aria-label="Pilih ${item.name}">
                         </div>
 
-                        <div class="w-10 h-10 rounded-full bg-[#EEF2F7] text-[#0B2852] font-bold text-[11.5px] flex items-center justify-center shrink-0 mt-0.5">
+                        <!-- Avatar Inisial -->
+                        <div class="w-10 h-10 rounded-full bg-[#EEF2F7] text-[#0B2852] font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5">
                             ${item.initials}
                         </div>
 
-                        <div class="space-y-0.5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[12.5px] font-bold text-[#0B2852]">
-                                    ${item.name} (${item.nim})
+                        <!-- Detail Utama & Aksi -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <div class="text-[13.5px] font-bold text-[#0B2852] leading-snug">${item.name}</div>
+                                    <div class="text-[11px] font-medium text-[#64748B] mt-0.5">${item.nim}</div>
+                                </div>
+
+                                <!-- Tombol Pulihkan & Ikon Hapus Permanen -->
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" ${disabledAttr} onclick="handleTwoStepAction(event, ${item.id}, 'restore')" class="action-two-step-btn btn-pill-restore ${isRestoreArmed ? 'is-armed' : ''} px-3.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 ${anyChecked ? '' : 'cursor-pointer'}">
+                                        <svg class="w-3.5 h-3.5 ${restoreIconColor} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M9 14L4 9l5-5"/>
+                                            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                                        </svg>
+                                        <span>${isRestoreArmed ? 'Konfirmasi' : 'Pulihkan'}</span>
+                                    </button>
+                                    ${permanentBtnHtml}
+                                </div>
+                            </div>
+
+                            <!-- Baris Badge: Prodi, Angkatan, Lulus -->
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                                <span class="bg-[#F1F5F9] text-[#334155] text-[10.5px] font-medium px-2.5 py-0.5 rounded-full">
+                                    ${item.prodi}
                                 </span>
-                                <span class="bg-[#F1F5F9] text-[#64748B] text-[9.5px] font-semibold px-2.5 py-0.5 rounded-md">
-                                    ${item.category}
+                                ${angkatanBadgeHtml}
+                                ${lulusBadgeHtml}
+                                ${categoryBadgeHtml}
+                            </div>
+
+                            <!-- Baris Metadata: Dihapus tanggal, oleh siapa, dan badge sisa hari -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-[#7A869A]">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-[#94A3B8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                            <line x1="16" y1="2" x2="16" y2="6"/>
+                                            <line x1="8" y1="2" x2="8" y2="6"/>
+                                            <line x1="3" y1="10" x2="21" y2="10"/>
+                                        </svg>
+                                        <span>Dihapus ${item.deletedAt}</span>
+                                    </span>
+                                    <span class="text-[#CBD5E1]">•</span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-[#94A3B8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                        <span>${item.deletedBy}</span>
+                                    </span>
+                                </div>
+
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium ${isUrgentExpiry ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'bg-[#F8FAFC] text-[#64748B] border border-[#E8EDF3]'}">
+                                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <span>${item.daysLeft} hari lagi</span>
                                 </span>
                             </div>
-                            <div class="text-[10.5px] text-[#989898] leading-snug">
-                                dihapus oleh ${item.deletedBy}
-                            </div>
-                            <div class="text-[10.5px] italic text-[#989898] leading-snug">
-                                Alasan: ${item.reason}
-                            </div>
-                            <div class="text-[10px] text-[#989898] pt-1">
-                                ${item.deletedAt}
+
+                            <!-- Kotak Catatan Alasan -->
+                            <div class="mt-2.5 bg-[#F8FAFC] border border-[#EDF2F7] rounded-lg px-3 py-2 flex items-center gap-2 text-[11px] text-[#64748B]">
+                                <svg class="w-3.5 h-3.5 text-[#94A3B8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                                <span>${item.reason}</span>
                             </div>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2.5 ml-auto">
-                        <button type="button" ${disabledAttr} onclick="handleTwoStepAction(event, ${item.id}, 'restore')" class="action-two-step-btn btn-row-restore ${isRestoreArmed ? 'is-armed' : ''} px-3.5 py-1.5 text-[10.5px] font-semibold flex items-center gap-1.5 ${anyChecked ? '' : 'cursor-pointer'}">
-                            <svg class="w-3.5 h-3.5 ${anyChecked ? 'text-[#989898]' : 'text-[#0B2852]'} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 14L4 9l5-5"/>
-                                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
-                            </svg>
-                            <span>${isRestoreArmed ? 'Konfirmasi Pulihkan' : 'Pulihkan'}</span>
-                        </button>
-                        ${permanentBtnHtml}
-                    </div>
-                </div>
+                </article>
                 `;
             }).join('');
 
@@ -1229,7 +1340,7 @@
             let footerHtml = '';
             if (selectedCount > 0) {
                 const bulkPermanentHtml = isSuperAdmin ? `
-                    <button type="button" onclick="executeBulkDelete()" class="btn-bulk-permanent px-3.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="executeBulkDelete()" class="btn-bulk-permanent px-4 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer">
                         ${getCustomTrashSvg('w-3.5 h-3.5 text-[#FFE18E] shrink-0')}
                         <span>Hapus permanen terpilih</span>
                     </button>
@@ -1244,7 +1355,7 @@
                         <button type="button" onclick="clearSelection()" class="text-[11px] font-semibold text-[#0B2852] hover:underline px-2 py-1 cursor-pointer">
                             Batal
                         </button>
-                        <button type="button" onclick="executeBulkRestore()" class="px-3.5 py-1.5 rounded-lg bg-[#0B2852] text-white text-[11px] font-semibold flex items-center gap-1.5 hover:bg-[#17477F] transition cursor-pointer">
+                        <button type="button" onclick="executeBulkRestore()" class="btn-bulk-restore px-4 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer">
                             <svg class="w-3.5 h-3.5 text-[#FFE18E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 14L4 9l5-5"/>
                                 <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
@@ -1271,6 +1382,11 @@
 
             if (target.armedAction === actionType) {
                 trashItems = trashItems.filter(i => i.id !== id);
+                if (actionType === 'permanent') {
+                    kirimKeServer('DELETE', SAMPAH_URL.hapus, [id]);
+                } else {
+                    kirimKeServer('POST', SAMPAH_URL.pulihkan, [id]);
+                }
             } else {
                 trashItems.forEach(i => i.armedAction = null);
                 target.armedAction = actionType;
@@ -1296,17 +1412,22 @@
         }
 
         function executeBulkRestore() {
+            const keys = trashItems.filter(item => item.checked).map(item => item.id);
             trashItems = trashItems.filter(item => !item.checked);
+            kirimKeServer('POST', SAMPAH_URL.pulihkan, keys);
             renderTrashList();
         }
 
         function executeBulkDelete() {
             if (!isSuperAdmin) return;
+            const keys = trashItems.filter(item => item.checked).map(item => item.id);
             trashItems = trashItems.filter(item => !item.checked);
+            kirimKeServer('DELETE', SAMPAH_URL.hapus, keys);
             renderTrashList();
         }
 
         restoreAllBtn.addEventListener('click', () => {
+            kirimKeServer('POST', SAMPAH_URL.pulihkanSemua);
             trashItems = [];
             currentPage = 1;
             renderTrashList();
@@ -1314,6 +1435,7 @@
 
         emptyTrashBtn.addEventListener('click', () => {
             if (!isSuperAdmin) return;
+            kirimKeServer('DELETE', SAMPAH_URL.kosongkan);
             trashItems = [];
             currentPage = 1;
             renderTrashList();
