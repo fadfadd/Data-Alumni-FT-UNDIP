@@ -82,6 +82,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
     Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])->name('profil.foto');
+    Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])->name('profil.foto.hapus');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
     
     // Program Studi (tampilan dulu, backend menyusul)
