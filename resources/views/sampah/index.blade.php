@@ -455,12 +455,26 @@
             border-radius: 9999px;
         }
 
+        /* Saat menu Tanggal / Jenis terbuka, kotak biru naik di atas baris halaman
+           supaya tombol Terapkan & Reset tidak tertutup lapisan transparan */
+        .search-navy-box:has(#dateDropdownMenuList:not(.hidden)),
+        .search-navy-box:has(#dropdownMenuList:not(.hidden)) { z-index: 35; }
+
+        /* Dropdown "data per halaman": tulisan dikecilkan */
+        #perPageTriggerBtn,
+        #perPageMenuList .per-page-option { font-size: 10.5px; }
+
         .app-main { display: none !important; }
         .app { height: 0 !important; min-height: 0 !important; overflow: visible !important; }
         body.app-body { min-height: 0 !important; }
     </style>
 </head>
 <body class="antialiased">
+
+    @php
+        $pengguna = auth()->user();
+        $profilUrl = Route::has('profil') ? route('profil') : url('/profil');
+    @endphp
 
     <!-- SIDEBAR NAVIGASI -->
     <aside class="sidebar">
@@ -495,10 +509,16 @@
         </nav>
 
         <div class="sb-user">
-            <div class="avatar">Dp</div>
+            <div class="avatar">
+                @if ($pengguna->foto)
+                    <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" style="width:100%;height:100%;object-fit:cover;">
+                @else
+                    {{ $pengguna->initials() }}
+                @endif
+            </div>
             <div>
-                <strong>Dr. Ratna Puspita</strong>
-                <span>Super Admin</span>
+                <strong>{{ $pengguna->name }}</strong>
+                <span>{{ $pengguna->roleLabel() }}</span>
             </div>
         </div>
         <div class="sb-foot">FT UNDIP · 2026</div>
@@ -509,8 +529,7 @@
         <div class="ambient-glow"></div>
 
         <!-- HEADER SECTION -->
-        <div class="relative z-20 flex items-end justify-between gap-4 mb-5">
-            <div>
+        <div class="relative z-30 flex items-end justify-between gap-4 mb-5">            <div>
                 <div class="text-[11.5px] font-normal text-[#989898] mb-1.5">
                     Fakultas Teknik &nbsp;&gt;&nbsp; <span class="text-[#DFB848] font-semibold">Sampah</span>
                 </div>
@@ -550,8 +569,12 @@
                         </div>
                     </div>
 
-                    <a href="#" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
-                        Dp
+                    <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
+                        @if ($pengguna->foto)
+                            <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" class="w-full h-full object-cover">
+                        @else
+                            {{ $pengguna->initials() }}
+                        @endif
                     </a>
                 </div>
 
@@ -761,6 +784,24 @@
                 Data yang Anda hapus akan muncul di sini dan dapat dipulihkan kapan saja.
             </p>
         </section>
+
+        <!-- EMPTY STATE (DATA TIDAK DITEMUKAN SAAT PENCARIAN / FILTER) -->
+        <section id="noResultTrashState" class="hidden relative z-10 content-box min-h-[290px] flex flex-col items-center justify-center text-center p-10">
+            <div class="w-16 h-16 rounded-full bg-[#F4F7FB] flex items-center justify-center text-[#0B2852] mb-4">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    <circle cx="11" cy="11" r="2.2" fill="currentColor" stroke="none"></circle>
+                </svg>
+            </div>
+            <h2 class="text-[14.5px] font-semibold text-[#000000]">Data tidak ditemukan</h2>
+            <p class="text-[11.5px] font-normal text-[#989898] mt-1.5 leading-relaxed max-w-[330px]">
+                Coba ubah kata kunci atau hapus beberapa filter yang aktif.
+            </p>
+            <button id="resetSearchBtn" type="button" class="mt-5 bg-white border border-[#E8EDF3] hover:border-[#CBD5E1] rounded-full px-4 py-2 text-[11.5px] font-semibold text-[#0B2852] transition cursor-pointer">
+                Reset pencarian
+            </button>
+        </section>
     </main>
 
     <script>
@@ -789,6 +830,14 @@
                     body: JSON.stringify({ keys: keys }),
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                // Ada data yang tidak bisa dipulihkan (mis. nama/kode program studi sudah dipakai)
+                let hasil = {};
+                try { hasil = await res.json(); } catch (e) {}
+                if (Array.isArray(hasil.gagal) && hasil.gagal.length > 0) {
+                    alert(hasil.gagal.join('\n\n'));
+                    location.reload();
+                }
             } catch (err) {
                 alert('Perubahan gagal disimpan ke server. Halaman akan dimuat ulang.');
                 location.reload();
@@ -820,6 +869,8 @@
         const paginationInfoText = document.getElementById('paginationInfoText');
         const paginationControls = document.getElementById('paginationControls');
         const emptyTrashState = document.getElementById('emptyTrashState');
+        const noResultTrashState = document.getElementById('noResultTrashState');
+        const resetSearchBtn = document.getElementById('resetSearchBtn');
         const searchTrashInput = document.getElementById('searchTrashInput');
         const restoreAllBtn = document.getElementById('restoreAllBtn');
         const emptyTrashBtn = document.getElementById('emptyTrashBtn');
@@ -1195,7 +1246,11 @@
                 trashListContainer.innerHTML = '';
                 trashListContainer.classList.add('hidden');
                 paginationBar.classList.add('hidden');
-                emptyTrashState.classList.remove('hidden');
+                // Sampah memang kosong -> "Sampah kosong".
+                // Sampah ada isinya tapi tidak cocok dengan pencarian/filter -> "Data tidak ditemukan".
+                const sampahMemangKosong = trashItems.length === 0;
+                emptyTrashState.classList.toggle('hidden', !sampahMemangKosong);
+                noResultTrashState.classList.toggle('hidden', sampahMemangKosong);
                 return;
             }
 
@@ -1208,6 +1263,7 @@
             const paginatedItems = filtered.slice(startIndex, endIndex);
 
             emptyTrashState.classList.add('hidden');
+            noResultTrashState.classList.add('hidden');
             trashListContainer.classList.remove('hidden');
 
             const rowsHtml = paginatedItems.map(item => {
@@ -1311,7 +1367,7 @@
                                     </span>
                                 </div>
 
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium ${isUrgentExpiry ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'bg-[#F8FAFC] text-[#64748B] border border-[#E8EDF3]'}">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium ${isUrgentExpiry ? 'bg-[#FFFBEB] text-[#9A7418] border border-[#FDE68A]' : 'bg-[#F8FAFC] text-[#64748B] border border-[#E8EDF3]'}">
                                     <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="12" cy="12" r="10"/>
                                         <polyline points="12 6 12 12 16 14"/>
@@ -1437,6 +1493,17 @@
             if (!isSuperAdmin) return;
             kirimKeServer('DELETE', SAMPAH_URL.kosongkan);
             trashItems = [];
+            currentPage = 1;
+            renderTrashList();
+        });
+
+        // Reset pencarian: kosongkan kata kunci, jenis = Semua, tanggal = Terbaru
+        resetSearchBtn.addEventListener('click', () => {
+            searchTrashInput.value = '';
+            const opsiSemua = document.querySelector('.dropdown-option[data-value="Semua"]');
+            const opsiTerbaru = document.querySelector('.date-dropdown-option[data-date-mode="newest"]');
+            if (opsiSemua) opsiSemua.click();
+            if (opsiTerbaru) opsiTerbaru.click();
             currentPage = 1;
             renderTrashList();
         });

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\VerifikasiAlumniController;
+use App\Http\Controllers\ProgramStudiController;
 
 Route::redirect('/', '/login');
 
@@ -84,7 +85,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
     
     // Program Studi (tampilan dulu, backend menyusul)
-    Route::view('/program-studi', 'prodi.index')->name('prodi.index');
+    Route::get('/program-studi', [ProgramStudiController::class, 'index'])->name('prodi.index');
+    Route::post('/program-studi', [ProgramStudiController::class, 'store'])->name('prodi.store');
+    Route::put('/program-studi/{prodi}', [ProgramStudiController::class, 'update'])->name('prodi.update');
+    Route::delete('/program-studi/{prodi}', [ProgramStudiController::class, 'destroy'])->name('prodi.destroy');
     
     // Sampah
     Route::get('/sampah', [SampahController::class, 'index'])->name('sampah');
