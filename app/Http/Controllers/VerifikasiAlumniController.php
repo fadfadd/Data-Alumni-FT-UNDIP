@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alumni;
 use App\Models\VerifikasiAlumni;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class VerifikasiAlumniController extends Controller
 {
@@ -99,4 +100,58 @@ class VerifikasiAlumniController extends Controller
 
         return back()->with('success', "File {$fileName} berhasil diunggah ke antrean verifikasi.");
     }
+
+    public function terimaSemua()
+{
+    $diterima = 0;
+    $dilewati = 0;
+
+    DB::transaction(function () use (&$diterima, &$dilewati) {
+        // Ambil semua NIM yang sudah ada di tabel alumnis (dinormalisasi trim)
+        $nimTerdaftar = Alumni::pluck('nim')
+            ->map(fn ($nim) => trim((string) $nim))
+            ->filter()
+            ->flip();
+
+        // Ambil antrean yang masih menunggu secara berurutan
+        $antrean = VerifikasiAlumni::where('status', 'menunggu')
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($antrean as $item) {
+            $nimBersih = trim((string) $item->nim);
+
+            // Jika NIM kosong, sudah ada di Alumni, atau sudah kembar di antrean ini -> lewati
+            if ($nimBersih === '' || $nimTerdaftar->has($nimBersih)) {
+                $dilewati++;
+                continue;
+            }
+
+            Alumni::create([
+                'nim'           => $nimBersih,
+                'nama'          => $item->nama,
+                'program_studi' => $item->program_studi,
+                'angkatan'      => $item->angkatan ?? date('Y'),
+                'tahun_lulus'   => $item->tahun_lulus,
+                'email'         => $item->email,
+                'no_telepon'    => $item->no_telepon,
+                'alamat'        => $item->alamat,
+            ]);
+
+            $item->update([
+                'status'        => 'diterima',
+                'catatan_error' => null,
+            ]);
+
+            // Catat NIM agar baris kembar berikutnya di antrean yang sama ikut dilewati
+            $nimTerdaftar->put($nimBersih, true);
+            $diterima++;
+        }
+    });
+
+    return redirect()
+        ->route('verifikasi.index', ['status' => 'menunggu'])
+        ->with('success', "Proses selesai: {$diterima} data diterima ke Data Alumni, {$dilewati} data dilewati karena NIM double.");
+}
 }

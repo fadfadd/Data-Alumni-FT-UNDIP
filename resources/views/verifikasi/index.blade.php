@@ -4,7 +4,14 @@
 
 @section('content')
 
+@php
+    $currentUser = auth()->user();
+    $userInitials = $currentUser && method_exists($currentUser, 'initials') ? $currentUser->initials() : 'AU';
+    $userTitle = $currentUser ? ($currentUser->name ?? 'Admin') : 'Admin Utama (Super Admin)';
+@endphp
+
 <div class="verifikasi-page">
+    <div class="verifikasi-ambient-glow" aria-hidden="true"></div>
 
     {{-- FLASH MESSAGE --}}
     @if(session('success'))
@@ -19,22 +26,20 @@
         <div class="header-left-area">
             <div class="breadcrumb">
                 <span>Fakultas Teknik</span>
-                <span>›</span>
+                <span class="crumb-sep">&gt;</span>
                 <span>Verifikasi Data Masuk</span>
             </div>
 
             <div class="page-header">
-                <div>
-                    <h1 class="title-sticker">
-                        <span class="title-stroke" aria-hidden="true">Verifikasi Data Masuk</span>
-                        <span class="title-fill">Verifikasi Data Masuk</span>
-                    </h1>
-                    <p>
-                        Data hasil import harus diverifikasi. Data berstatus diterima otomatis
-                        <br class="desktop-break">
-                        masuk ke Data Alumni dan tercatat di Riwayat Aktifitas
-                    </p>
-                </div>
+                <h1 class="title-sticker">
+                    <span class="title-stroke" aria-hidden="true">Verifikasi Data Masuk</span>
+                    <span class="title-fill">Verifikasi Data Masuk</span>
+                </h1>
+                <p>
+                    Data hasil import harus diverifikasi. Data berstatus diterima otomatis
+                    <br class="desktop-break">
+                    masuk ke Data Alumni dan tercatat di Riwayat Aktifitas
+                </p>
             </div>
         </div>
 
@@ -48,8 +53,8 @@
                     <span class="topbar-bell-dot"></span>
                 </button>
 
-                <a href="#" class="topbar-avatar" title="Soulverseez (Super Admin)">
-                    SO
+                <a href="{{ \Illuminate\Support\Facades\Route::has('profil') ? route('profil') : '#' }}" class="topbar-avatar" title="{{ $userTitle }}">
+                    {{ $userInitials }}
                 </a>
             </div>
 
@@ -77,7 +82,7 @@
         </div>
     </div>
 
-    {{-- 4 KARTU STATISTIK (KOTAK ROUNDED) --}}
+    {{-- 4 KARTU STATISTIK --}}
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-circle amber">
@@ -122,8 +127,6 @@
 
     {{-- MAIN PANEL: FILTER BAR & TABEL VERIFIKASI --}}
     <div class="verifikasi-card">
-
-        {{-- TOOLBAR TAB + TANGGAL + LAPORAN ERROR + TOMBOL TERIMA SEMUA --}}
         <div class="verifikasi-toolbar">
             <div class="status-tabs">
                 <a href="{{ route('verifikasi.index', array_merge(request()->except('page'), ['status' => 'menunggu'])) }}"
@@ -163,16 +166,9 @@
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0016.5 9h-1.875a1.875 1.875 0 01-1.875-1.875V5.25A3.75 3.75 0 009 1.5H5.625zM12 13.5a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 13.5zm0 5.25a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd"/></svg>
                     Laporan error
                 </button>
-
-                @if($countMenunggu > 0)
-                    <button type="button" class="btn btn-primary" onclick="openTerimaSemuaModal()">
-                        ✓ Terima Semua (Kecuali Double)
-                    </button>
-                @endif
             </div>
         </div>
 
-        {{-- HEADER TABEL --}}
         <div class="v-table-header">
             <div>Nama Alumni</div>
             <div>Program Studi</div>
@@ -183,19 +179,25 @@
             <div>Aksi</div>
         </div>
 
-        {{-- ISI BARIS TABEL --}}
         @forelse($verifikasis as $item)
             @php
-                $existingAlumni = \App\Models\Alumni::where('nim', $item->nim)->first();
-                $isDuplicate = $existingAlumni !== null;
-                $duplicateName = $isDuplicate ? $existingAlumni->nama : '';
+                $isDuplicate = false;
+                $duplicateName = '';
+
+                if ($item->status === 'menunggu') {
+                    $existingAlumni = \App\Models\Alumni::where('nim', trim((string) $item->nim))->first();
+                    if ($existingAlumni !== null) {
+                        $isDuplicate = true;
+                        $duplicateName = $existingAlumni->nama;
+                    }
+                }
             @endphp
 
             <div class="v-table-row">
                 <div class="v-alumni-col">
                     <strong>{{ $item->nama }}</strong>
                     <small>{{ $item->nim }}</small>
-                    @if($isDuplicate)
+                    @if($item->status === 'menunggu' && $isDuplicate)
                         <div class="duplicate-warning">
                             NIM sudah terdaftar atas nama {{ $duplicateName }}
                         </div>
@@ -203,11 +205,8 @@
                 </div>
 
                 <div class="v-text">{{ $item->program_studi }}</div>
-
                 <div class="v-text">{{ $item->tahun_lulus ?? '-' }}</div>
-
                 <div class="v-muted">{{ $item->sumber_file }}</div>
-
                 <div class="v-muted">{{ $item->created_at->format('d M Y') }}</div>
 
                 <div>
@@ -250,18 +249,24 @@
             </div>
         @endforelse
 
-        {{-- FOOTER TABEL: "Menampilkan X dari Y data verifikasi" --}}
         <div class="table-footer-info">
             <span>Menampilkan {{ $verifikasis->count() }} dari {{ $verifikasis->total() }} data verifikasi.</span>
-            @if($verifikasis->hasPages())
-                <div class="pagination-wrapper-inline">
-                    {{ $verifikasis->links() }}
-                </div>
-            @endif
+
+            <div class="footer-right-actions">
+                @if($verifikasis->hasPages())
+                    <div class="pagination-wrapper-inline">
+                        {{ $verifikasis->links() }}
+                    </div>
+                @endif
+
+                @if($status === 'menunggu' && $countMenunggu > 0)
+                    <button type="button" class="btn btn-primary" onclick="openTerimaSemuaModal()">
+                        ✓ Terima Semua
+                    </button>
+                @endif
+            </div>
         </div>
-
     </div>
-
 </div>
 
 {{-- MODAL KONFIRMASI TERIMA SEMUA --}}
@@ -279,7 +284,7 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-outline" onclick="closeTerimaSemuaModal()">Batal</button>
-            <form action="#" method="POST" style="margin:0;">
+            <form action="{{ route('verifikasi.terimaSemua') }}" method="POST" style="margin:0;">
                 @csrf
                 <button type="submit" class="btn btn-primary">Ya, Terima Valid</button>
             </form>
@@ -338,33 +343,65 @@
 
 @section('page-css')
 .verifikasi-page {
+    position: relative;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding-top: 0;
+    color: #0B2852;
 }
 
-/* CONTAINER TOP HEADER YANG MENYATUKAN KANAN & KIRI */
+.verifikasi-ambient-glow {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 480px;
+    height: 185px;
+    background: radial-gradient(
+        ellipse at 95% 0%,
+        rgba(23, 71, 127, 0.16) 0%,
+        rgba(246, 206, 98, 0.22) 45%,
+        rgba(255, 255, 255, 0) 78%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.verifikasi-page > *:not(.verifikasi-ambient-glow) {
+    position: relative;
+    z-index: 1;
+}
+
 .page-top-wrapper {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 20px;
-    margin-bottom: 14px;
+    gap: 24px;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.header-left-area {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
 }
 
 .header-right-area {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 12px;
+    gap: 20px;
+    flex-shrink: 0;
 }
 
 .topbar-actions-inline {
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-top: -2px;
 }
 
-/* Sembunyikan topbar lama di layout utama */
 .topbar-actions {
     display: none !important;
 }
@@ -373,7 +410,7 @@
     position: relative;
     background: transparent;
     border: none;
-    color: #113468;
+    color: #0B2852;
     cursor: pointer;
     width: 34px;
     height: 34px;
@@ -385,7 +422,7 @@
 }
 
 .topbar-bell:hover {
-    background: rgba(17, 52, 104, 0.08);
+    background: rgba(11, 40, 82, 0.08);
 }
 
 .topbar-bell-dot {
@@ -395,7 +432,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #eab308;
+    background: #DFB848;
     border: 1.5px solid #ffffff;
 }
 
@@ -403,29 +440,29 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: #113468;
+    background: linear-gradient(180deg, #09244B 0%, #16457C 100%);
     color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    box-shadow: 0 3px 10px rgba(17, 52, 104, 0.22);
-    transition: transform 0.15s ease, background 0.15s ease;
+    box-shadow: 0 3px 10px rgba(11, 40, 82, 0.2);
+    transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .topbar-avatar:hover {
-    background: #0a2347;
+    opacity: 0.92;
     transform: translateY(-1px);
 }
 
 .alert-success {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
+    background: #FFFBEB;
+    border: 1px solid #F5CA5C;
+    color: #0B2852;
     padding: 11px 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 11.5px;
     font-weight: 500;
     display: flex;
@@ -438,48 +475,55 @@
     background: none;
     border: none;
     font-size: 16px;
-    color: #065f46;
+    color: #0B2852;
     cursor: pointer;
 }
 
-/* BREADCRUMB & HEADER */
 .breadcrumb {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
-    font-size: 12px;
-    font-weight: 500;
-    color: #8c96a4;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #989898;
     margin-bottom: 6px;
+    text-align: left;
+}
+
+.breadcrumb .crumb-sep {
+    color: #989898;
+    font-weight: 400;
 }
 
 .breadcrumb span:last-child {
-    color: #eab308;
-    font-weight: 700;
+    color: #DFB848;
+    font-weight: 600;
 }
 
 .page-header {
     margin-bottom: 0;
+    text-align: left;
 }
 
 .title-sticker {
     position: relative;
     display: inline-block;
     font-family: 'Alexandria', sans-serif;
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 800;
+    letter-spacing: -0.01em;
     line-height: 1.15;
-    margin-bottom: 4px;
+    margin-bottom: 0;
 }
 
 .title-sticker .title-stroke {
     display: block;
     color: #ffffff;
-    -webkit-text-stroke: 13px #ffffff;
+    -webkit-text-stroke: 6px #ffffff;
     paint-order: stroke fill;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 3px 6px rgba(15, 39, 71, 0.22));
+    filter: drop-shadow(0 2px 5px rgba(11, 40, 82, 0.16));
     user-select: none;
 }
 
@@ -487,15 +531,19 @@
     position: absolute;
     inset: 0;
     display: block;
-    background: linear-gradient(180deg, #0b264d 0%, #1d4e8f 100%);
+    background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .page-header p {
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: #848f9e;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #989898;
+    font-weight: 400;
+    margin-top: 4px;
+    margin-bottom: 0;
+    text-align: left;
 }
 
 .header-actions {
@@ -503,13 +551,13 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 14px;
+    margin-top: 0;
 }
 
 .btn {
-    border-radius: 7px;
-    padding: 9px 13px;
-    font-size: 11px;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -523,18 +571,20 @@
 
 .btn-doc {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #1e3554;
+    border: 1px solid #e6edf5;
+    color: #0B2852;
+    box-shadow: 0 4px 12px rgba(11, 40, 82, 0.05);
 }
 
 .btn-doc:hover {
-    background: #f8fafc;
+    border-color: #DFB848;
+    background: #fffdf6;
 }
 
 .doc-badge {
     width: 16px;
     height: 16px;
-    border-radius: 3px;
+    border-radius: 4px;
     color: #ffffff;
     font-size: 9px;
     font-weight: 800;
@@ -545,41 +595,47 @@
 
 .doc-badge.excel { background: #166534; }
 .doc-badge.word  { background: #1e3a8a; }
-.doc-badge.pdf   { background: #111827; }
+.doc-badge.pdf   { background: #0B2852; }
 
 .btn-primary {
-    background: #113468;
+    background: linear-gradient(180deg, #09254D 0%, #154278 100%);
     color: #ffffff;
-    border: 1px solid #113468;
+    border: 1px solid #154278;
+    box-shadow: 0 6px 16px rgba(11, 40, 82, 0.18);
 }
 
 .btn-primary:hover {
-    background: #0a2347;
+    filter: brightness(1.06);
 }
 
 .btn-outline {
     background: #ffffff;
-    border: 1px solid #e1e7ef;
-    color: #1f3656;
+    border: 1px solid #e6edf5;
+    color: #0B2852;
+    box-shadow: 0 4px 12px rgba(11, 40, 82, 0.05);
 }
 
-/* 4 STATS CARDS */
+.btn-outline:hover {
+    border-color: #DFB848;
+    background: #fffdf6;
+}
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .stat-card {
     background: #ffffff;
-    border: 1px solid #e6ebf2;
-    border-radius: 12px;
-    padding: 12px 16px;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 2px 8px rgba(16, 47, 89, 0.02);
+    box-shadow: 0 8px 24px rgba(11, 40, 82, 0.06);
 }
 
 .stat-icon-circle {
@@ -596,7 +652,7 @@
 .stat-icon-circle.amber { background: #fef3c7; color: #b45309; }
 .stat-icon-circle.green { background: #dcfce7; color: #15803d; }
 .stat-icon-circle.red   { background: #fee2e2; color: #b91c1c; }
-.stat-icon-circle.blue  { background: #e0e7ff; color: #1d4ed8; }
+.stat-icon-circle.blue  { background: #e0e7ff; color: #0B2852; }
 
 .stat-info span {
     display: block;
@@ -611,16 +667,15 @@
     display: block;
     font-size: 18px;
     font-weight: 800;
-    color: #132c4e;
+    color: #0B2852;
 }
 
-/* MAIN VERIFIKASI CARD */
 .verifikasi-card {
     background: #ffffff;
-    border: 1px solid #e8edf3;
-    border-radius: 12px;
+    border: 1px solid #F1F5F9;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(22, 48, 82, 0.02);
+    box-shadow: 0 8px 26px rgba(11, 40, 82, 0.08);
 }
 
 .verifikasi-toolbar {
@@ -640,7 +695,6 @@
     flex-wrap: wrap;
 }
 
-/* PILL TABS */
 .status-tabs {
     display: inline-flex;
     align-items: center;
@@ -661,16 +715,15 @@
 }
 
 .status-tab:hover {
-    color: #1e3554;
+    color: #0B2852;
 }
 
 .status-tab.active {
     background: #ffffff;
-    color: #113468;
-    box-shadow: 0 1px 4px rgba(15, 39, 71, 0.08);
+    color: #0B2852;
+    box-shadow: 0 1px 4px rgba(11, 40, 82, 0.08);
 }
 
-/* DATE FILTER + LAPORAN ERROR */
 .date-filter-group {
     display: flex;
     align-items: center;
@@ -690,24 +743,24 @@
 }
 
 .inline-date input[type="date"] {
-    height: 32px;
+    height: 34px;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 0 8px;
     font-size: 10.5px;
-    color: #334155;
+    color: #0B2852;
     outline: none;
 }
 
 .btn-error-report {
-    height: 32px;
+    height: 34px;
     padding: 0 12px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border: 1px solid #e6edf5;
+    border-radius: 8px;
     font-size: 10.5px;
     font-weight: 600;
-    color: #1e3554;
+    color: #0B2852;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -715,10 +768,10 @@
 }
 
 .btn-error-report:hover {
-    background: #f8fafc;
+    border-color: #DFB848;
+    background: #fffdf6;
 }
 
-/* TABEL VERIFIKASI */
 .v-table-header,
 .v-table-row {
     display: grid;
@@ -732,7 +785,7 @@
     background: #fafbfd;
     border-bottom: 1px solid #edf0f5;
     color: #8a96a6;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
 }
 
@@ -747,21 +800,21 @@
 }
 
 .v-table-row:hover {
-    background: #fafcff;
+    background: #fffdf6;
 }
 
 .v-alumni-col strong {
     display: block;
     font-size: 11.5px;
     font-weight: 700;
-    color: #1c3454;
+    color: #0B2852;
     margin-bottom: 3px;
 }
 
 .v-alumni-col small {
     display: block;
     font-size: 10px;
-    color: #96a1b0;
+    color: #989898;
 }
 
 .duplicate-warning {
@@ -772,9 +825,9 @@
 }
 
 .v-text {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 500;
-    color: #364c69;
+    color: #0B2852;
 }
 
 .v-muted {
@@ -782,7 +835,6 @@
     color: #94a3b8;
 }
 
-/* STATUS PILLS */
 .status-pill {
     display: inline-flex;
     align-items: center;
@@ -794,8 +846,9 @@
 }
 
 .status-pill.menunggu {
-    background: #fef9c3;
+    background: #FFF8E1;
     color: #92400e;
+    border: 1px solid #F5CA5C;
 }
 
 .status-pill.diterima {
@@ -808,7 +861,6 @@
     color: #991b1b;
 }
 
-/* ACTION BUTTONS */
 .v-actions {
     display: flex;
     align-items: center;
@@ -821,26 +873,26 @@
 }
 
 .btn-terima {
-    background: #113468;
+    background: linear-gradient(180deg, #09254D 0%, #154278 100%);
     color: #ffffff;
-    border: 1px solid #113468;
-    border-radius: 6px;
+    border: 1px solid #154278;
+    border-radius: 7px;
     padding: 6px 11px;
     font-size: 10px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: filter 0.15s ease;
 }
 
 .btn-terima:hover {
-    background: #0a2347;
+    filter: brightness(1.06);
 }
 
 .btn-tolak {
     background: #ffffff;
-    color: #334155;
+    color: #0B2852;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 6px 11px;
     font-size: 10px;
     font-weight: 600;
@@ -860,7 +912,6 @@
     font-weight: 500;
 }
 
-/* FOOTER INFO */
 .table-footer-info {
     padding: 14px 22px;
     border-top: 1px solid #edf0f5;
@@ -869,13 +920,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.footer-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .pagination-wrapper-inline {
     font-size: 11px;
 }
 
-/* EMPTY STATE & MODAL */
 .empty-state {
     padding: 55px 20px;
     text-align: center;
@@ -883,7 +942,7 @@
 
 .empty-state h3 {
     font-size: 13px;
-    color: #1e3554;
+    color: #0B2852;
     margin-bottom: 5px;
 }
 
@@ -897,7 +956,7 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(12, 30, 52, 0.35);
+    background: rgba(11, 40, 82, 0.35);
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -910,8 +969,8 @@
 .modal-box {
     width: 100%;
     background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 50px rgba(15, 37, 65, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(11, 40, 82, 0.2);
 }
 
 .modal-header {
@@ -925,13 +984,13 @@
 .modal-header h2 {
     font-size: 15px;
     font-weight: 700;
-    color: #1c3454;
+    color: #0B2852;
     margin-bottom: 3px;
 }
 
 .modal-header p {
     font-size: 10.5px;
-    color: #8c96a4;
+    color: #989898;
 }
 
 .close-modal {
@@ -951,7 +1010,7 @@
 .form-group label {
     font-size: 11px;
     font-weight: 600;
-    color: #334862;
+    color: #0B2852;
 }
 
 .form-group label span {
@@ -963,8 +1022,9 @@
     height: 38px;
     padding: 0 12px;
     border: 1px solid #dfe5ed;
-    border-radius: 7px;
+    border-radius: 8px;
     font-size: 11px;
+    color: #0B2852;
 }
 
 .modal-footer {
@@ -1004,7 +1064,7 @@
         font-size: 28px;
     }
     .title-sticker .title-stroke {
-        -webkit-text-stroke: 8px #ffffff;
+        -webkit-text-stroke: 6px #ffffff;
     }
     .desktop-break {
         display: none;

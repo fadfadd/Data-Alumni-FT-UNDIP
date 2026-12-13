@@ -10,9 +10,13 @@
                        request()->filled('tahun_lulus') ||
                        request()->filled('input_dari') ||
                        request()->filled('input_sampai');
+    $currentUser = auth()->user();
+    $userInitials = $currentUser && method_exists($currentUser, 'initials') ? $currentUser->initials() : 'SO';
+    $userTitle = $currentUser ? ($currentUser->name ?? 'Admin') : 'Soulverseez (Super Admin)';
 @endphp
 
 <div class="alumni-page">
+    <div class="alumni-ambient-glow" aria-hidden="true"></div>
 
     {{-- FLASH MESSAGE --}}
     @if(session('success'))
@@ -27,22 +31,20 @@
         <div class="header-left-area">
             <div class="breadcrumb">
                 <span>Fakultas Teknik</span>
-                <span>›</span>
+                <span class="crumb-sep">&gt;</span>
                 <span>Data Alumni</span>
             </div>
 
             <div class="page-header">
-                <div>
-                    <h1 class="title-sticker">
-                        <span class="title-stroke" aria-hidden="true">Data Alumni</span>
-                        <span class="title-fill">Data Alumni</span>
-                    </h1>
-                    <p>
-                        Kelola seluruh data alumni Fakultas Teknik. Gunakan pencarian dan filter
-                        <br class="desktop-break">
-                        untuk menemukan data lebih cepat.
-                    </p>
-                </div>
+                <h1 class="title-sticker" data-text="Data Alumni">
+                    <span class="title-stroke" aria-hidden="true">Data Alumni</span>
+                    <span class="title-fill">Data Alumni</span>
+                </h1>
+                <p>
+                    Kelola seluruh data alumni Fakultas Teknik. Gunakan pencarian dan filter
+                    <br class="desktop-break">
+                    untuk menemukan data lebih cepat.
+                </p>
             </div>
         </div>
 
@@ -56,8 +58,8 @@
                     <span class="topbar-bell-dot"></span>
                 </button>
 
-                <a href="#" class="topbar-avatar" title="Soulverseez (Super Admin)">
-                    SO
+                <a href="{{ \Illuminate\Support\Facades\Route::has('profil') ? route('profil') : '#' }}" class="topbar-avatar" title="{{ $userTitle }}">
+                    {{ $userInitials }}
                 </a>
             </div>
 
@@ -79,7 +81,7 @@
     <form action="{{ route('alumni.index') }}" method="GET" class="filter-card" id="filterForm">
         <div class="filter-top-row">
             <div class="search-box">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa5b3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#989898" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 <input
                     type="text"
                     name="search"
@@ -217,13 +219,13 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21.731 2.269a2.625 2.625 0 00-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 000-3.712zM19.513 8.199l-3.712-3.712-12.15 12.15a5.25 5.25 0 00-1.32 2.214l-.8 2.685a.75.75 0 00.933.933l2.685-.8a5.25 5.25 0 002.214-1.32L19.513 8.2z"/></svg>
                     </a>
                     <a href="{{ route('alumni.show', $alumni->id) }}" class="action-btn detail" title="Detail">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path fill-rule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0 z" clip-rule="evenodd"/></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path fill-rule="evenodd" d="M1.323 11.447C2.811 6.976 7.028 3.75 12.001 3.75c4.97 0 9.185 3.223 10.675 7.69.12.362.12.752 0 1.113-1.487 4.471-5.705 7.697-10.677 7.697-4.97 0-9.186-3.223-10.675-7.69a1.762 1.762 0 010-1.113zM17.25 12a5.25 5.25 0 11-10.5 0 5.25 5.25 0 0110.5 0z" clip-rule="evenodd"/></svg>
                     </a>
                     <form action="{{ route('alumni.destroy', $alumni->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data alumni ini?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="action-btn delete" title="Hapus">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z" clip-rule="evenodd"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l.347 9a.75.75 0 001.5.058l.345-9z" clip-rule="evenodd"/></svg>
                         </button>
                     </form>
                 </div>
@@ -322,8 +324,34 @@
 
 @section('page-css')
 .alumni-page {
+    position: relative;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding-top: 0;
+    color: #0B2852;
+}
+
+/* Glow kuning lembut & pas seperti Dashboard */
+.alumni-ambient-glow {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 480px;
+    height: 185px;
+    background: radial-gradient(
+        ellipse at 95% 0%,
+        rgba(23, 71, 127, 0.16) 0%,
+        rgba(246, 206, 98, 0.22) 45%,
+        rgba(255, 255, 255, 0) 78%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.alumni-page > *:not(.alumni-ambient-glow) {
+    position: relative;
+    z-index: 1;
 }
 
 /* CONTAINER TOP HEADER */
@@ -331,24 +359,39 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 20px;
-    margin-bottom: 14px;
+    gap: 24px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.header-left-area {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
 }
 
 .header-right-area {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 12px;
+    gap: 34px;
+    flex-shrink: 0;
 }
 
 .topbar-actions-inline {
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-top: -2px;
 }
 
-/* Sembunyikan topbar lama di layout */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 0;
+}
+
 .topbar-actions {
     display: none !important;
 }
@@ -357,7 +400,7 @@
     position: relative;
     background: transparent;
     border: none;
-    color: #113468;
+    color: #0B2852;
     cursor: pointer;
     width: 34px;
     height: 34px;
@@ -369,7 +412,7 @@
 }
 
 .topbar-bell:hover {
-    background: rgba(17, 52, 104, 0.08);
+    background: rgba(11, 40, 82, 0.08);
 }
 
 .topbar-bell-dot {
@@ -379,7 +422,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #eab308;
+    background: #DFB848;
     border: 1.5px solid #ffffff;
 }
 
@@ -387,29 +430,29 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: #113468;
+    background: linear-gradient(180deg, #09244B 0%, #16457C 100%);
     color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    box-shadow: 0 3px 10px rgba(17, 52, 104, 0.22);
-    transition: transform 0.15s ease, background 0.15s ease;
+    box-shadow: 0 3px 10px rgba(11, 40, 82, 0.2);
+    transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .topbar-avatar:hover {
-    background: #0a2347;
+    opacity: 0.92;
     transform: translateY(-1px);
 }
 
 .alert-success {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
+    background: #FFFBEB;
+    border: 1px solid #F5CA5C;
+    color: #0B2852;
     padding: 11px 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 11.5px;
     font-weight: 500;
     display: flex;
@@ -422,47 +465,56 @@
     background: none;
     border: none;
     font-size: 16px;
-    color: #065f46;
+    color: #0B2852;
     cursor: pointer;
 }
 
 .breadcrumb {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
-    font-size: 12px;
-    font-weight: 500;
-    color: #8c96a4;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #989898;
     margin-bottom: 6px;
+    text-align: left;
+}
+
+.breadcrumb .crumb-sep {
+    color: #989898;
+    font-weight: 400;
 }
 
 .breadcrumb span:last-child {
-    color: #eab308;
-    font-weight: 700;
+    color: #DFB848;
+    font-weight: 600;
 }
 
 .page-header {
     margin-bottom: 0;
+    text-align: left;
 }
 
+/* Disamakan dengan .dashboard-main-title */
 .title-sticker {
     position: relative;
     display: inline-block;
     font-family: 'Alexandria', sans-serif;
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 800;
+    letter-spacing: -0.01em;
     line-height: 1.15;
-    margin-bottom: 4px;
+    margin-bottom: 0;
 }
 
 .title-sticker .title-stroke {
     display: block;
     color: #ffffff;
-    -webkit-text-stroke: 13px #ffffff;
+    -webkit-text-stroke: 6px #ffffff;
     paint-order: stroke fill;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 3px 6px rgba(15, 39, 71, 0.22));
+    filter: drop-shadow(0 2px 5px rgba(11, 40, 82, 0.16));
     user-select: none;
 }
 
@@ -470,30 +522,32 @@
     position: absolute;
     inset: 0;
     display: block;
-    background: linear-gradient(180deg, #0b264d 0%, #1d4e8f 100%);
+    background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .page-header p {
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: #848f9e;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #989898;
     font-weight: 400;
+    margin-top: 4px;
+    margin-bottom: 0;
+    text-align: left;
 }
 
-/* MEMBUAT TOMBOL IMPORT & TAMBAH ALUMNI TURUN PAS DI SEJAJAR KANAN BAWAH */
 .header-actions {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 14px; /* Menurunkan tombol agar tidak menempel ke atas/sejajar lonceng */
+    margin-top: 0;
 }
 
 .btn {
-    border-radius: 7px;
-    padding: 9px 14px;
-    font-size: 11px;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -506,33 +560,36 @@
 }
 
 .btn-primary {
-    background: #113468;
+    background: linear-gradient(180deg, #09254D 0%, #154278 100%);
     color: #ffffff;
-    border: 1px solid #113468;
+    border: 1px solid #154278;
+    box-shadow: 0 6px 16px rgba(11, 40, 82, 0.18);
 }
 
 .btn-primary:hover {
-    background: #0a2347;
+    filter: brightness(1.06);
 }
 
 .btn-outline {
     background: #ffffff;
-    border: 1px solid #e1e7ef;
-    color: #1f3656;
+    border: 1px solid #e6edf5;
+    color: #0B2852;
+    box-shadow: 0 4px 12px rgba(11, 40, 82, 0.05);
 }
 
 .btn-outline:hover {
-    background: #f8fafc;
+    border-color: #DFB848;
+    background: #fffdf6;
 }
 
 /* FILTER CARD */
 .filter-card {
     background: #ffffff;
-    border: 1px solid #e8edf3;
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 10px rgba(22, 48, 82, 0.02);
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    padding: 15px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(11, 40, 82, 0.06);
 }
 
 .filter-top-row {
@@ -548,9 +605,9 @@
     align-items: center;
     gap: 9px;
     border: 1px solid #e4e9f0;
-    border-radius: 7px;
+    border-radius: 10px;
     padding: 0 12px;
-    height: 36px;
+    height: 38px;
     background: #ffffff;
 }
 
@@ -558,33 +615,34 @@
     width: 100%;
     border: none;
     outline: none;
-    font-size: 11px;
-    color: #243c5b;
+    font-size: 11.5px;
+    color: #0B2852;
 }
 
 .search-box input::placeholder {
-    color: #a6b0bd;
+    color: #989898;
 }
 
 .btn-filter,
 .btn-export {
-    height: 36px;
+    height: 38px;
     padding: 0 15px;
     background: #ffffff;
     border: 1px solid #e4e9f0;
-    color: #293e59;
+    color: #0B2852;
     font-weight: 600;
 }
 
 .btn-filter:hover,
 .btn-export:hover {
-    background: #f8fafc;
+    border-color: #DFB848;
+    background: #fffdf6;
 }
 
 .btn-filter.is-active {
-    background: #113468;
-    border-color: #113468;
-    color: #ffffff;
+    background: linear-gradient(180deg, #FFE58F 0%, #F4CA56 100%);
+    border-color: #DFB848;
+    color: #0B2852;
 }
 
 .advanced-filter-panel {
@@ -611,20 +669,20 @@
 }
 
 .filter-field label {
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 600;
-    color: #8894a4;
+    color: #64748b;
 }
 
 .filter-field select,
 .filter-field input[type="date"] {
-    height: 34px;
+    height: 35px;
     width: 100%;
     border: 1px solid #e2e8f0;
-    border-radius: 7px;
+    border-radius: 9px;
     padding: 0 10px;
-    font-size: 10.5px;
-    color: #2b415e;
+    font-size: 11px;
+    color: #0B2852;
     background: #ffffff;
     outline: none;
     cursor: pointer;
@@ -633,18 +691,18 @@
 .reset-filter-row {
     display: flex;
     justify-content: flex-end;
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
 .reset-all-link {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
-    color: #64748b;
+    color: #989898;
     text-decoration: none;
 }
 
 .reset-all-link:hover {
-    color: #113468;
+    color: #0B2852;
     text-decoration: underline;
 }
 
@@ -659,20 +717,20 @@
 }
 
 .active-filter-label {
-    font-size: 10px;
-    color: #94a3b8;
+    font-size: 10.5px;
+    color: #989898;
 }
 
 .filter-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #eef4fc;
-    color: #1e4b8f;
-    border: 1px solid #d4e3f7;
+    background: #FFF8E1;
+    color: #0B2852;
+    border: 1px solid #F5CA5C;
     padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -680,10 +738,10 @@
 /* TABLE */
 .table-card {
     background: #ffffff;
-    border: 1px solid #e8edf3;
-    border-radius: 10px;
+    border: 1px solid #F1F5F9;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(22, 48, 82, 0.02);
+    box-shadow: 0 8px 26px rgba(11, 40, 82, 0.08);
 }
 
 .table-header,
@@ -699,7 +757,7 @@
     background: #fafbfd;
     border-bottom: 1px solid #edf0f5;
     color: #8a96a6;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
 }
 
@@ -714,7 +772,7 @@
 }
 
 .table-row:hover {
-    background: #fafcff;
+    background: #fffdf6;
 }
 
 .alumni-identity {
@@ -729,8 +787,8 @@
     height: 36px;
     min-width: 36px;
     border-radius: 50%;
-    background: #e6ecf5;
-    color: #3a5b88;
+    background: linear-gradient(180deg, #09244B 0%, #16457C 100%);
+    color: #FFE18E;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -742,21 +800,21 @@
     display: block;
     font-size: 11.5px;
     font-weight: 700;
-    color: #1c3454;
-    margin-bottom: 3px;
+    color: #0B2852;
+    margin-bottom: 2px;
 }
 
 .alumni-identity small {
     display: block;
-    font-size: 10px;
-    color: #96a1b0;
+    font-size: 10.5px;
+    color: #989898;
 }
 
 .department,
 .table-value {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 500;
-    color: #364c69;
+    color: #0B2852;
 }
 
 .action-buttons {
@@ -769,18 +827,18 @@
 .action-btn {
     border: none;
     background: transparent;
-    color: #162b44;
+    color: #0B2852;
     cursor: pointer;
     text-decoration: none;
-    padding: 4px;
+    padding: 5px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 .action-btn:hover {
-    color: #2563eb;
+    color: #17477F;
     background: #eff6ff;
 }
 
@@ -798,8 +856,9 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: #f1f5f9;
-    color: #94a3b8;
+    background: #FFF8E1;
+    border: 1px solid #FFE18E;
+    color: #DFB848;
     margin: 0 auto 14px;
     display: flex;
     align-items: center;
@@ -807,22 +866,22 @@
 }
 
 .empty-state h3 {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
-    color: #1e3554;
+    color: #0B2852;
     margin-bottom: 5px;
 }
 
 .empty-state p {
-    font-size: 11px;
-    color: #94a3b8;
+    font-size: 11.5px;
+    color: #989898;
     margin-bottom: 16px;
 }
 
 .pagination-wrapper {
     padding: 14px 22px;
     border-top: 1px solid #edf0f5;
-    font-size: 11px;
+    font-size: 11.5px;
 }
 
 /* MODAL */
@@ -831,7 +890,7 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(12, 30, 52, 0.35);
+    background: rgba(11, 40, 82, 0.35);
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -847,8 +906,8 @@
     max-height: 90vh;
     overflow-y: auto;
     background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 50px rgba(15, 37, 65, 0.2);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(11, 40, 82, 0.25);
 }
 
 .modal-header {
@@ -862,20 +921,20 @@
 .modal-header h2 {
     font-size: 16px;
     font-weight: 700;
-    color: #1c3454;
+    color: #0B2852;
     margin-bottom: 4px;
 }
 
 .modal-header p {
-    font-size: 10.5px;
-    color: #8c96a4;
+    font-size: 11px;
+    color: #989898;
 }
 
 .close-modal {
     background: transparent;
     border: none;
     font-size: 22px;
-    color: #9da5af;
+    color: #989898;
     cursor: pointer;
 }
 
@@ -893,9 +952,9 @@
 }
 
 .form-group label {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: #334862;
+    color: #0B2852;
 }
 
 .form-group label span {
@@ -908,10 +967,10 @@
     height: 38px;
     padding: 0 12px;
     border: 1px solid #dfe5ed;
-    border-radius: 7px;
+    border-radius: 9px;
     outline: none;
-    font-size: 11px;
-    color: #243c5b;
+    font-size: 11.5px;
+    color: #0B2852;
     background: #ffffff;
 }
 
@@ -936,7 +995,7 @@
 .btn-cancel {
     background: #ffffff;
     border: 1px solid #e1e6ed;
-    color: #58687d;
+    color: #64748b;
 }
 
 @media(max-width: 1024px) {
@@ -993,12 +1052,15 @@
         document.getElementById('addModal').classList.remove('show');
     }
 
-    function toggleFilters() {
-        const panel = document.getElementById('advancedFilterPanel');
-        const btn = document.getElementById('filterToggleBtn');
-        panel.classList.toggle('open');
-        btn.classList.toggle('is-active');
-    }
+function toggleFilters() {
+    const panel = document.getElementById('advancedFilterPanel');
+    const btn = document.getElementById('filterToggleBtn');
+
+    panel.classList.toggle('open');
+    btn.classList.toggle('is-active');
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+}
 
     document.getElementById('addModal').addEventListener('click', function(e) {
         if (e.target === this) {

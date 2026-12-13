@@ -87,9 +87,11 @@ Route::middleware('auth')->group(function () {
     ]);
 
     Route::prefix('verifikasi-data')->name('verifikasi.')->group(function () {
-        Route::get('/', [VerifikasiAlumniController::class, 'index'])->name('index');
-        Route::post('/import', [VerifikasiAlumniController::class, 'import'])->name('import');
-        Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])->name('terima');
-        Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])->name('tolak');
-    });
+    Route::get('/', [VerifikasiAlumniController::class, 'index'])->name('index');
+    Route::post('/import', [VerifikasiAlumniController::class, 'import'])->name('import');
+    Route::post('/terima-semua', [VerifikasiAlumniController::class, 'terimaSemua'])->name('terimaSemua');
+    Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])->name('terima');
+    Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])->name('tolak');
+});
+
 });
