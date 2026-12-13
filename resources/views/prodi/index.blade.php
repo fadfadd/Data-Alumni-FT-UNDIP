@@ -479,21 +479,17 @@ header.topbar,
                     </div>
                 </div>
 
-                @php
-                    $userName = Auth::check() ? Auth::user()->name : 'Y';
-                    $initials = collect(explode(' ', trim($userName)))
-                        ->filter()
-                        ->take(2)
-                        ->map(fn($part) => strtoupper(substr($part, 0, 1)))
-                        ->implode('');
-                    if (strlen($initials) === 2) {
-                        $initials = substr($initials, 0, 1) . strtolower(substr($initials, 1, 1));
-                    }
-                    $profilUrl = Route::has('profil.index') ? route('profil.index') : (Route::has('profile.edit') ? route('profile.edit') : (Route::has('profile') ? route('profile') : url('/profil')));
-                @endphp
-                <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="prodi-avatar-link">
-                    {{ $initials ?: 'Y' }}
-                </a>
+            @php
+                $pengguna = auth()->user();
+                $profilUrl = Route::has('profil') ? route('profil') : url('/profil');
+            @endphp
+            <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="prodi-avatar-link">
+                @if ($pengguna->foto)
+                    <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto profil {{ $pengguna->name }}" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;">
+                @else
+                    {{ $pengguna->initials() }}
+                @endif
+            </a>
             </div>
 
             <!-- Baris 2: Tombol Tambah Program Studi -->

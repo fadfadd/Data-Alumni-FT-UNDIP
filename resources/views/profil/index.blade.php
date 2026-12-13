@@ -6,6 +6,10 @@
 @section('subjudul', 'Informasi akun, aktivitas terbaru, dan ubah password')
 
 @section('content')
+<style>
+    /* Halaman Profil: avatar di kanan atas header tidak ditampilkan */
+    .page-head .avatar-sm { display: none; }
+</style>
 @php
     $wib = fn ($tgl) => $tgl?->copy()->timezone('Asia/Jakarta')->locale('id');
 
@@ -51,21 +55,33 @@
 <div class="grid-profil">
     <section class="kartu">
         <div class="profil-atas">
-            <form method="POST" action="{{ route('profil.foto') }}" enctype="multipart/form-data" class="form-foto" id="form-foto">
-                @csrf
-                @method('PUT')
-                <input type="file" name="foto" id="input-foto" accept="image/png,image/jpeg,image/webp" hidden>
-                <button type="button" class="avatar avatar-lg avatar-unggah" id="btn-foto" title="Ganti foto profil" aria-label="Ganti foto profil">
-                    @if ($user->foto)
-                        <img src="{{ asset('storage/' . $user->foto) }}" alt="Foto profil {{ $user->name }}">
-                    @else
-                        {{ $user->initials() }}
-                    @endif
-                    <span class="avatar-kamera" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-                    </span>
-                </button>
-            </form>
+            <div style="position:relative; flex-shrink:0;">
+                <form method="POST" action="{{ route('profil.foto') }}" enctype="multipart/form-data" class="form-foto" id="form-foto">
+                    @csrf
+                    @method('PUT')
+                    <input type="file" name="foto" id="input-foto" accept="image/png,image/jpeg,image/webp" hidden>
+                    <button type="button" class="avatar avatar-lg avatar-unggah" id="btn-foto" title="Ganti foto profil" aria-label="Ganti foto profil">
+                        @if ($user->foto)
+                            <img src="{{ asset('storage/' . $user->foto) }}" alt="Foto profil {{ $user->name }}">
+                        @else
+                            {{ $user->initials() }}
+                        @endif
+                        <span class="avatar-kamera" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+                        </span>
+                    </button>
+                </form>
+
+                @if ($user->foto)
+                    <form method="POST" action="{{ route('profil.foto.hapus') }}" onsubmit="return confirm('Hapus foto profil? Foto akan diganti dengan inisial.');" style="position:absolute; right:-3px; bottom:-3px; margin:0;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" title="Hapus foto profil" aria-label="Hapus foto profil" style="box-sizing:border-box; width:24px; height:24px; min-width:0; min-height:0; border-radius:50%; border:0; background:#FFFFFF; color:#DC2626; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; box-shadow:0 2px 8px rgba(11,40,82,0.22);">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12zM10 11v6M14 11v6"/></svg>
+                        </button>
+                    </form>
+                @endif
+            </div>
             <div>
                 <div class="nama-baris" id="nama-tampil" @if ($errors->has('name')) hidden @endif>
                     <h2 class="profil-nama">{{ $user->name }}</h2>
