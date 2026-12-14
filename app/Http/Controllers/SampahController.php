@@ -119,7 +119,9 @@ class SampahController extends Controller
         }
 
         try {
-            (new $kelas)->forceFill($s->data ?? [])->save();
+            $dataAsli = $s->data ?? [];
+            unset($dataAsli['jenjang']);
+            (new $kelas)->forceFill($dataAsli)->save();
         } catch (UniqueConstraintViolationException $e) {
             return "\"{$s->nama}\" tidak bisa dipulihkan karena sudah ada data lain dengan isi yang sama. "
                  . "Hapus atau ubah data yang baru dulu, lalu coba lagi.";

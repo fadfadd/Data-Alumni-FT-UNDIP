@@ -44,10 +44,6 @@
     <div class="pesan-sukses pesan-halaman">{{ session('status_nama') }}</div>
 @endif
 
-@if (session('status_foto'))
-    <div class="pesan-sukses pesan-halaman">{{ session('status_foto') }}</div>
-@endif
-
 @error('foto')
     <div class="pesan-galat pesan-halaman">{{ $message }}</div>
 @enderror
@@ -73,7 +69,7 @@
                 </form>
 
                 @if ($user->foto)
-                    <form method="POST" action="{{ route('profil.foto.hapus') }}" onsubmit="return confirm('Hapus foto profil? Foto akan diganti dengan inisial.');" style="position:absolute; right:-3px; bottom:-3px; margin:0;">
+                    <form method="POST" action="{{ route('profil.foto.hapus') }}" style="position:absolute; right:-3px; bottom:-3px; margin:0;">
                         @csrf
                         @method('DELETE')
                         <button type="submit" title="Hapus foto profil" aria-label="Hapus foto profil" style="box-sizing:border-box; width:24px; height:24px; min-width:0; min-height:0; border-radius:50%; border:0; background:#FFFFFF; color:#DC2626; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; box-shadow:0 2px 8px rgba(11,40,82,0.22);">

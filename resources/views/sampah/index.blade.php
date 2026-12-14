@@ -1337,9 +1337,7 @@
 
                             <!-- Baris Badge: Prodi, Angkatan, Lulus -->
                             <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-                                <span class="bg-[#F1F5F9] text-[#334155] text-[10.5px] font-medium px-2.5 py-0.5 rounded-full">
-                                    ${item.prodi}
-                                </span>
+                                ${item.prodi && item.prodi !== '-' ? `<span class="bg-[#F1F5F9] text-[#334155] text-[10.5px] font-medium px-2.5 py-0.5 rounded-full">${item.prodi}</span>` : ''}
                                 ${angkatanBadgeHtml}
                                 ${lulusBadgeHtml}
                                 ${categoryBadgeHtml}

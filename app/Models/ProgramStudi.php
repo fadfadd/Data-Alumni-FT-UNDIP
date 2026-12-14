@@ -8,5 +8,5 @@ class ProgramStudi extends Model
 {
     protected $table = 'program_studis';
 
-    protected $fillable = ['kode', 'nama', 'jenjang', 'kaprodi'];
+    protected $fillable = ['kode', 'nama', 'kaprodi'];
 }
