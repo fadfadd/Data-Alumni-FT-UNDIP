@@ -1,19 +1,24 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\VerifikasiAlumniController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
 
-// Arahkan halaman utama ke login
+// Halaman utama
 Route::redirect('/', '/login');
 
-// ROUTE UNTUK PENGGUNA YANG BELUM LOGIN
+// ======================================================
+// ROUTE PENGGUNA YANG BELUM LOGIN
+// ======================================================
+
 Route::middleware('guest')->group(function () {
 
     // Login
@@ -46,7 +51,10 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
-// ROUTE UNTUK PENGGUNA YANG SUDAH LOGIN DAN AKTIF
+// ======================================================
+// ROUTE PENGGUNA YANG SUDAH LOGIN DAN AKTIF
+// ======================================================
+
 Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
     // Logout
@@ -54,27 +62,102 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
         ->name('logout');
 
     // Dashboard
-    Route::get('/dashboard', fn () => view('dashboard'))
-        ->name('dashboard');
+    Route::get('/dashboard', function () {
 
-    // Profil
+        $totalAlumni = DB::table('alumni')->count();
+
+        $lulusan2007 = DB::table('alumni')
+            ->where('tahun_lulus', 2007)
+            ->count();
+
+        $perProdi = DB::table('alumni')
+            ->select('program_studi', DB::raw('count(*) as total'))
+            ->groupBy('program_studi')
+            ->orderByDesc('total')
+            ->get();
+
+        $perTahun = DB::table('alumni')
+            ->whereNotNull('tahun_lulus')
+            ->select('tahun_lulus', DB::raw('count(*) as total'))
+            ->groupBy('tahun_lulus')
+            ->orderBy('tahun_lulus')
+            ->get();
+
+        $alumniTerbaru = DB::table('alumni')
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        return view('dashboard', compact(
+            'totalAlumni',
+            'lulusan2007',
+            'perProdi',
+            'perTahun',
+            'alumniTerbaru'
+        ));
+
+    })->name('dashboard');
+
+    // ==================================================
+    // CRUD ALUMNI - PEKERJAAN MELODY
+    // ==================================================
+
+    Route::resource('alumni', AlumniController::class)
+        ->parameters([
+            'alumni' => 'alumni'
+        ]);
+
+    // ==================================================
+    // VERIFIKASI DATA ALUMNI
+    // ==================================================
+
+    Route::prefix('verifikasi-data')
+        ->name('verifikasi.')
+        ->group(function () {
+
+            Route::get('/', [VerifikasiAlumniController::class, 'index'])
+                ->name('index');
+
+            Route::post('/import', [VerifikasiAlumniController::class, 'import'])
+                ->name('import');
+
+            Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])
+                ->name('terima');
+
+            Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])
+                ->name('tolak');
+        });
+
+    // ==================================================
+    // PROFIL PENGGUNA
+    // ==================================================
+
     Route::get('/profil', [ProfilController::class, 'index'])
         ->name('profil');
 
     Route::put('/profil/nama', [ProfilController::class, 'updateNama'])
         ->name('profil.nama');
 
+    Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])
+        ->name('profil.foto');
+
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
 
-    // RIWAYAT AKTIVITAS - PEKERJAAN IFA
+    // ==================================================
+    // ACTIVITY LOG - PEKERJAAN IFA
+    // ==================================================
+
     Route::get('/activity-logs/export', [ActivityLogController::class, 'export'])
         ->name('activity-logs.export');
 
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
         ->name('activity-logs.index');
 
-    // Hanya Super Admin
+    // ==================================================
+    // KELOLA ADMIN - KHUSUS SUPER ADMIN
+    // ==================================================
+
     Route::middleware('super_admin')
         ->prefix('kelola-admin')
         ->name('akun.')
@@ -92,4 +175,5 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
             Route::post('/{user}/status', [KelolaAdminController::class, 'status'])
                 ->name('status');
         });
+
 });

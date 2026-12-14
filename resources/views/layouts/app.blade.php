@@ -43,7 +43,9 @@
                     </nav>
 
                     @hasSection('judul')
-                        <h1 class="page-title">@yield('judul')</h1>
+                        <h1 class="page-title" data-text="@yield('judul')">
+                            @yield('judul')
+                        </h1>
                     @endif
 
                     @hasSection('subjudul')
@@ -52,15 +54,25 @@
                 </div>
 
                 <div class="page-head-actions">
+
                     <div
                         class="avatar avatar-sm"
                         title="{{ auth()->user()?->name ?? 'Pengguna' }}"
                     >
-                        {{ auth()->user()?->initials() ?? 'U' }}
+                        @if (auth()->user()?->foto)
+                            <img
+                                src="{{ asset('storage/' . auth()->user()->foto) }}"
+                                alt="Foto {{ auth()->user()->name }}"
+                            >
+                        @else
+                            {{ auth()->user()?->initials() ?? 'U' }}
+                        @endif
                     </div>
 
                     @yield('page-actions')
+
                 </div>
+
             </header>
 
             {{-- ISI HALAMAN --}}
