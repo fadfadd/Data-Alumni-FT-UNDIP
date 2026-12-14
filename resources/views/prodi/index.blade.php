@@ -531,7 +531,7 @@ header.topbar,
             </div>
 
             <form id="addProdiForm" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label for="addKodeProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Kode prodi <span class="text-[#E11D48]">*</span>
@@ -539,7 +539,7 @@ header.topbar,
                         <input id="addKodeProdi" type="text" required minlength="3" maxlength="4" placeholder="SIP" class="design-input uppercase">
                         <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf atau angka, contoh SIP, ARS, SIP2.</p>
                     </div>
-                    <div>
+                    <div style="display:none;">
                         <label class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Jenjang <span class="text-[#E11D48]">*</span>
                         </label>
@@ -635,7 +635,7 @@ header.topbar,
             <form id="editProdiForm" class="space-y-4">
                 <input type="hidden" id="editProdiIndex">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label for="editKodeProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Kode prodi <span class="text-[#E11D48]">*</span>
@@ -643,7 +643,7 @@ header.topbar,
                         <input id="editKodeProdi" type="text" required minlength="3" maxlength="4" placeholder="SIP" class="design-input uppercase">
                         <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf atau angka, contoh SIP, ARS, SIP2.</p>
                     </div>
-                    <div>
+                    <div style="display:none;">
                         <label class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Jenjang <span class="text-[#E11D48]">*</span>
                         </label>
@@ -968,7 +968,7 @@ header.topbar,
                                 ${esc(item.name)}
                             </h3>
                             <div class="text-[10px] text-[#989898] font-medium mt-0.5">
-                                ${esc(item.jenjang)} · ${esc(item.subCode || item.code)}
+                                ${esc(item.subCode || item.code)}
                             </div>
                         </div>
                     </div>

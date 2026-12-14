@@ -34,7 +34,6 @@ class ProgramStudiController extends Controller
         $data = $request->validate([
             'kode'    => ['required', 'regex:/^[A-Z][A-Z0-9]{2,3}$/', 'unique:program_studis,kode'],
             'nama'    => ['required', 'string', 'max:255', 'unique:program_studis,nama'],
-            'jenjang' => ['required', Rule::in(['S1', 'S2', 'S3', 'D4'])],
             'kaprodi' => ['nullable', 'string', 'max:255'],
         ], $this->pesan());
 
@@ -50,7 +49,6 @@ class ProgramStudiController extends Controller
         $data = $request->validate([
             'kode'    => ['required', 'regex:/^[A-Z][A-Z0-9]{2,3}$/', Rule::unique('program_studis', 'kode')->ignore($prodi->id)],
             'nama'    => ['required', 'string', 'max:255', Rule::unique('program_studis', 'nama')->ignore($prodi->id)],
-            'jenjang' => ['required', Rule::in(['S1', 'S2', 'S3', 'D4'])],
             'kaprodi' => ['nullable', 'string', 'max:255'],
         ], $this->pesan());
 
@@ -85,7 +83,7 @@ class ProgramStudiController extends Controller
                 $prodi,
                 $prodi->nama,
                 'Kode: ' . $prodi->kode,
-                'Jenjang: ' . $prodi->jenjang,
+                null,
                 $request->input('alasan')
             );
 
@@ -136,7 +134,6 @@ class ProgramStudiController extends Controller
                 'code'            => $p->kode,
                 'subCode'         => $p->kode,
                 'name'            => $p->nama,
-                'jenjang'         => $p->jenjang,
                 'kaprodi'         => $p->kaprodi,
                 'totalAlumni'     => $s['total'],
                 'lulusanTahunIni' => $s['lulus'],
@@ -157,7 +154,6 @@ class ProgramStudiController extends Controller
             'kode.unique'    => 'Kode prodi ini sudah dipakai. Gunakan kode lain, contoh SIP2.',
             'nama.required'  => 'Nama program studi wajib diisi.',
             'nama.unique'    => 'Nama program studi ini sudah ada. Kalau jenjangnya berbeda, cantumkan jenjang di nama, contoh: Teknik Sipil (S2).',
-            'jenjang.in'     => 'Jenjang tidak valid.',
         ];
     }
 }
