@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AlumniController;
@@ -6,6 +7,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ProgramStudiController;
 use App\Http\Controllers\SampahController;
 use App\Http\Controllers\VerifikasiAlumniController;
 use Illuminate\Support\Facades\DB;
@@ -22,18 +24,27 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,10')
         ->name('register.store');
 
-    // Lupa & reset password
-    Route::get('/lupa-password', [PasswordResetController::class, 'request'])->name('password.request');
+    // Lupa dan reset password
+    Route::get('/lupa-password', [PasswordResetController::class, 'request'])
+        ->name('password.request');
+
     Route::post('/lupa-password', [PasswordResetController::class, 'email'])
         ->middleware('throttle:5,10')
         ->name('password.email');
-    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.store');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->name('password.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    Route::post('/logout', [LoginController::class, 'destroy'])
+        ->name('logout');
+
+    // Dashboard
     Route::get('/dashboard', function () {
         $totalAlumni = DB::table('alumnis')->count();
 
@@ -59,44 +70,99 @@ Route::middleware(['auth', 'active'])->group(function () {
             ->limit(10)
             ->get();
 
-        return view('dashboard', compact('totalAlumni', 'lulusan2007', 'perProdi', 'perTahun', 'alumniTerbaru'));
+        return view('dashboard', compact(
+            'totalAlumni',
+            'lulusan2007',
+            'perProdi',
+            'perTahun',
+            'alumniTerbaru'
+        ));
     })->name('dashboard');
 
-    // Data alumni (CRUD) dan verifikasi: wajib login
+    // Data Alumni (CRUD) - wajib login
     Route::resource('alumni', AlumniController::class)->parameters([
         'alumni' => 'alumni',
     ]);
 
+    // Verifikasi Alumni - wajib login
     Route::prefix('verifikasi-data')->name('verifikasi.')->group(function () {
-        Route::get('/', [VerifikasiAlumniController::class, 'index'])->name('index');
-        Route::post('/import', [VerifikasiAlumniController::class, 'import'])->name('import');
-        Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])->name('terima');
-        Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])->name('tolak');
+        Route::get('/', [VerifikasiAlumniController::class, 'index'])
+            ->name('index');
+
+        Route::post('/import', [VerifikasiAlumniController::class, 'import'])
+            ->name('import');
+
+        Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])
+            ->name('terima');
+
+        Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])
+            ->name('tolak');
     });
 
-    Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
-    Route::put('/profil/nama', [ProfilController::class, 'updateNama'])->name('profil.nama');
-    Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])->name('profil.foto');
-    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
+    // Profil
+    Route::get('/profil', [ProfilController::class, 'index'])
+        ->name('profil');
 
-    // Program Studi (tampilan dulu, backend menyusul)
-    Route::view('/program-studi', 'prodi.index')->name('prodi.index');
+    Route::put('/profil/nama', [ProfilController::class, 'updateNama'])
+        ->name('profil.nama');
+
+    Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])
+        ->name('profil.foto');
+
+    Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])
+        ->name('profil.foto.hapus');
+
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
+        ->name('profil.password');
+
+    // Program Studi
+    Route::get('/program-studi', [ProgramStudiController::class, 'index'])
+        ->name('prodi.index');
+
+    Route::post('/program-studi', [ProgramStudiController::class, 'store'])
+        ->name('prodi.store');
+
+    Route::put('/program-studi/{prodi}', [ProgramStudiController::class, 'update'])
+        ->name('prodi.update');
+
+    Route::delete('/program-studi/{prodi}', [ProgramStudiController::class, 'destroy'])
+        ->name('prodi.destroy');
 
     // Sampah
-    Route::get('/sampah', [SampahController::class, 'index'])->name('sampah');
-    Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])->name('sampah.pulihkan');
-    Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])->name('sampah.pulihkan-semua');
+    Route::get('/sampah', [SampahController::class, 'index'])
+        ->name('sampah');
+
+    Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])
+        ->name('sampah.pulihkan');
+
+    Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])
+        ->name('sampah.pulihkan-semua');
 
     // Hanya Super Admin
     Route::middleware('super_admin')->group(function () {
-        Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])->name('sampah.hapus');
-        Route::delete('/sampah/kosongkan', [SampahController::class, 'kosongkan'])->name('sampah.kosongkan');
+        Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])
+            ->name('sampah.hapus');
+
+        Route::delete('/sampah/kosongkan', [SampahController::class, 'kosongkan'])
+            ->name('sampah.kosongkan');
     });
 
-    Route::middleware('super_admin')->prefix('kelola-admin')->name('akun.')->group(function () {
-        Route::get('/', [KelolaAdminController::class, 'index'])->name('index');
-        Route::post('/{user}/konfirmasi', [KelolaAdminController::class, 'konfirmasi'])->name('konfirmasi');
-        Route::post('/{user}/tolak', [KelolaAdminController::class, 'tolak'])->name('tolak');
-        Route::post('/{user}/status', [KelolaAdminController::class, 'status'])->name('status');
-    });
+    // Kelola Admin - hanya Super Admin
+    Route::middleware('super_admin')
+        ->prefix('kelola-admin')
+        ->name('akun.')
+        ->group(function () {
+
+            Route::get('/', [KelolaAdminController::class, 'index'])
+                ->name('index');
+
+            Route::post('/{user}/konfirmasi', [KelolaAdminController::class, 'konfirmasi'])
+                ->name('konfirmasi');
+
+            Route::post('/{user}/tolak', [KelolaAdminController::class, 'tolak'])
+                ->name('tolak');
+
+            Route::post('/{user}/status', [KelolaAdminController::class, 'status'])
+                ->name('status');
+        });
 });
