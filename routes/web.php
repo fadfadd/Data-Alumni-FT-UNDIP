@@ -1,7 +1,13 @@
 
 <?php
 
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\VerifikasiAlumniController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -9,17 +15,22 @@ use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProgramStudiController;
 use App\Http\Controllers\SampahController;
-use App\Http\Controllers\VerifikasiAlumniController;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 
+// Halaman utama
 Route::redirect('/', '/login');
 
+// Pengguna belum login
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
-    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::get('/login', [LoginController::class, 'create'])
+        ->name('login');
+
+    Route::post('/login', [LoginController::class, 'store'])
+        ->name('login.store');
+
+    Route::get('/register', [RegisterController::class, 'create'])
+        ->name('register');
+
     Route::post('/register', [RegisterController::class, 'store'])
         ->middleware('throttle:5,10')
         ->name('register.store');
@@ -39,13 +50,23 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+// Pengguna sudah login dan aktif
+Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
+    // Logout
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 
+    // Notifikasi
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
     // Dashboard
     Route::get('/dashboard', function () {
+
         $totalAlumni = DB::table('alumnis')->count();
 
         $lulusan2007 = DB::table('alumnis')
@@ -77,27 +98,32 @@ Route::middleware(['auth', 'active'])->group(function () {
             'perTahun',
             'alumniTerbaru'
         ));
+
     })->name('dashboard');
 
-    // Data Alumni (CRUD) - wajib login
-    Route::resource('alumni', AlumniController::class)->parameters([
-        'alumni' => 'alumni',
-    ]);
+    // Data Alumni (CRUD)
+    Route::resource('alumni', AlumniController::class)
+        ->parameters([
+            'alumni' => 'alumni',
+        ]);
 
-    // Verifikasi Alumni - wajib login
-    Route::prefix('verifikasi-data')->name('verifikasi.')->group(function () {
-        Route::get('/', [VerifikasiAlumniController::class, 'index'])
-            ->name('index');
+    // Verifikasi Data Alumni
+    Route::prefix('verifikasi-data')
+        ->name('verifikasi.')
+        ->group(function () {
 
-        Route::post('/import', [VerifikasiAlumniController::class, 'import'])
-            ->name('import');
+            Route::get('/', [VerifikasiAlumniController::class, 'index'])
+                ->name('index');
 
-        Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])
-            ->name('terima');
+            Route::post('/import', [VerifikasiAlumniController::class, 'import'])
+                ->name('import');
 
-        Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])
-            ->name('tolak');
-    });
+            Route::post('/{verifikasi}/terima', [VerifikasiAlumniController::class, 'terima'])
+                ->name('terima');
+
+            Route::post('/{verifikasi}/tolak', [VerifikasiAlumniController::class, 'tolak'])
+                ->name('tolak');
+        });
 
     // Profil
     Route::get('/profil', [ProfilController::class, 'index'])
@@ -114,6 +140,13 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
+
+    // Activity Log
+    Route::get('/activity-logs/export', [ActivityLogController::class, 'export'])
+        ->name('activity-logs.export');
+
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->name('activity-logs.index');
 
     // Program Studi
     Route::get('/program-studi', [ProgramStudiController::class, 'index'])
@@ -138,8 +171,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])
         ->name('sampah.pulihkan-semua');
 
-    // Hanya Super Admin
     Route::middleware('super_admin')->group(function () {
+
         Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])
             ->name('sampah.hapus');
 
@@ -165,4 +198,5 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/{user}/status', [KelolaAdminController::class, 'status'])
                 ->name('status');
         });
+
 });

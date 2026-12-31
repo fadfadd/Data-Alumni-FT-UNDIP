@@ -1,28 +1,42 @@
 @extends('layouts.app')
 
 @section('title', 'Program Studi')
-@section('breadcrumb', '')
-@section('judul', '')
-@section('subjudul', '')
+@section('breadcrumb', 'Direktori / Program Studi')
+@section('judul', 'Program Studi')
+@section('subjudul', 'Atur daftar program studi Fakultas Teknik')
+
+@section('page-actions')
+    <button id="openAddModalBtn" type="button" class="btn-tambah">
+        <span class="icon-plus-circle">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="2" x2="6" y2="10"></line>
+                <line x1="2" y1="6" x2="10" y2="6"></line>
+            </svg>
+        </span>
+        <span>Tambah Program Studi</span>
+    </button>
+@endsection
+
+@push('styles')
+    <script>
+        tailwind.config = {
+            corePlugins: { preflight: false },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Alexandria', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+@endpush
 
 @section('content')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    tailwind.config = {
-        corePlugins: { preflight: false },
-        theme: {
-            extend: {
-                fontFamily: {
-                    sans: ['Alexandria', 'sans-serif'],
-                }
-            }
-        }
-    };
-</script>
 
 <style>
 /* =========================================================
@@ -34,168 +48,8 @@
     box-sizing: border-box;
 }
 
-/* Sembunyikan header bawaan layouts.app */
-.page-header,
-.content-header,
-header.topbar,
-.topbar,
-.app-topbar,
-.main-header,
-.app-header,
-.header-wrapper,
-.app-main > header,
-.app-main > .header,
-.app-main > div:first-child:not(.prodi-ambient-glow):not(.prodi-page) {
-    display: none !important;
-}
-
-/* Ambient Glow Kanan Atas */
-.prodi-ambient-glow {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 500px;
-    height: 200px;
-    background: radial-gradient(ellipse at 95% 0%, rgba(23, 71, 127, 0.35) 0%, rgba(246, 206, 98, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* ===== HEADER SECTION: UKURAN DIKUNCI SAMA PERSIS DENGAN HALAMAN SAMPAH ===== */
-.prodi-page .prodi-header-wrap {
-    position: relative;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 20px;
-}
-
-.prodi-page .prodi-breadcrumb {
-    font-size: 11.5px;
-    font-weight: 400;
-    color: #989898;
-    line-height: 1.4;
-    margin-bottom: 6px;
-}
-
-.prodi-page .prodi-breadcrumb span {
-    color: #DFB848;
-    font-weight: 600;
-}
-
-.prodi-page .dashboard-main-title {
-    position: relative;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: transparent;
-    line-height: 1.15;
-    display: inline-block;
-    user-select: none;
-    margin: 0;
-}
-.prodi-page .dashboard-main-title::before {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 1;
-    -webkit-text-stroke: 6px #FFFFFF;
-    -webkit-text-fill-color: #FFFFFF;
-    filter: drop-shadow(0px 2px 5px rgba(11, 40, 82, 0.16));
-}
-.prodi-page .dashboard-main-title::after {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.prodi-page .prodi-subtitle {
-    font-size: 12.5px;
-    color: #989898;
-    margin: 4px 0 0 0;
-    font-weight: 400;
-    line-height: 1.45;
-}
-
-/* Kolom Kanan Header (Lonceng, Avatar, & Tombol Aksi) */
-.prodi-page .prodi-header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    position: relative;
-}
-
-.prodi-page .prodi-top-icons {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    position: relative;
-}
-
-.prodi-page .prodi-bell-btn {
-    position: relative;
-    padding: 4px;
-    background: transparent;
-    border: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: opacity 0.18s ease;
-}
-.prodi-page .prodi-bell-btn:hover {
-    opacity: 0.85;
-}
-
-.prodi-page .prodi-avatar-link {
-    width: 36px;
-    height: 36px;
-    border-radius: 9999px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #09244B 0%, #16457C 100%);
-    color: #FFFFFF;
-    font-weight: 600;
-    font-size: 12px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: opacity 0.18s ease;
-}
-.prodi-page .prodi-avatar-link:hover {
-    opacity: 0.9;
-}
-
-/* Popover Lonceng Notifikasi */
-.prodi-page .bell-notif-popover {
-    position: absolute;
-    top: 44px;
-    right: 44px;
-    width: 262px;
-    padding: 16px 20px;
-    z-index: 30;
-    background: #FFFFFF;
-    border: 1px solid #F1F5F9;
-    box-shadow: 0 12px 32px rgba(11, 40, 82, 0.14);
-    border-radius: 18px;
-}
-
 /* Tombol Tambah Program Studi */
-.prodi-page .btn-tambah {
+.btn-tambah {
     background: linear-gradient(180deg, #E6BE4F 0%, #FFE18E 100%);
     box-shadow: 0 8px 18px rgba(173, 138, 42, 0.28);
     color: #FFFFFF;
@@ -211,7 +65,7 @@ header.topbar,
     cursor: pointer;
     transition: all 0.2s ease;
 }
-.prodi-page .btn-tambah:hover {
+.btn-tambah:hover {
     transform: translateY(-1px);
     filter: brightness(1.02);
     box-shadow: 0 10px 22px rgba(173, 138, 42, 0.36);
@@ -433,79 +287,7 @@ header.topbar,
 }
 </style>
 
-<div class="prodi-ambient-glow"></div>
-
 <div class="prodi-page relative z-10">
-
-    <!-- HEADER SECTION -->
-    <div class="prodi-header-wrap">
-        <div>
-            <div class="prodi-breadcrumb">
-                Fakultas Teknik &nbsp;&gt;&nbsp; <span>Program Studi</span>
-            </div>
-            <h1 class="dashboard-main-title" data-text="Program Studi">Program Studi</h1>
-            <p class="prodi-subtitle">
-                Atur daftar studi Fakultas Teknik
-            </p>
-        </div>
-
-        <div class="prodi-header-right">
-            <!-- Baris 1: Lonceng Notifikasi & Avatar User ke Profil -->
-            <div class="prodi-top-icons">
-                <button id="bellNotifBtn" type="button" class="prodi-bell-btn" aria-label="Notifikasi">
-                    <svg style="width: 21px; height: 22px;" viewBox="0 0 24 25" fill="none">
-                        <defs>
-                            <linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="25" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#092246"/>
-                                <stop offset="100%" stop-color="#17477F"/>
-                            </linearGradient>
-                            <mask id="bellCutoutMask">
-                                <rect width="24" height="25" fill="white"/>
-                                <circle cx="18.6" cy="5.6" r="5.3" fill="black"/>
-                            </mask>
-                        </defs>
-                        <g mask="url(#bellCutoutMask)" fill="url(#bellGrad)">
-                            <path d="M12 2.2C7.3 2.2 4.2 5.4 4.2 10.1V13.8L2.2 17.5C1.7 18.4 2.3 19.5 3.4 19.5H20.6C21.7 19.5 22.3 18.4 21.8 17.5L19.8 13.8V10.1C19.8 5.4 16.7 2.2 12 2.2Z"/>
-                            <path d="M8.7 20.8C9.2 22.4 10.5 23.5 12 23.5C13.5 23.5 14.8 22.4 15.3 20.8H8.7Z"/>
-                        </g>
-                        <circle cx="18.6" cy="5.6" r="3.1" fill="url(#bellGrad)"/>
-                    </svg>
-                </button>
-
-                <div id="bellNotifPopover" class="bell-notif-popover hidden select-none">
-                    <div style="font-size: 13px; font-weight: 700; color: #0B2852; line-height: 1.25;">Notifikasi</div>
-                    <div id="bellNotifProdiCount" style="font-size: 11.5px; color: #8E96A4; margin-top: 4px; font-weight: 400;">
-                        8 program studi aktif terdaftar
-                    </div>
-                </div>
-
-            @php
-                $pengguna = auth()->user();
-                $profilUrl = Route::has('profil') ? route('profil') : url('/profil');
-            @endphp
-            <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="prodi-avatar-link">
-                @if ($pengguna->foto)
-                    <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto profil {{ $pengguna->name }}" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;">
-                @else
-                    {{ $pengguna->initials() }}
-                @endif
-            </a>
-            </div>
-
-            <!-- Baris 2: Tombol Tambah Program Studi -->
-            <div style="display: flex; align-items: center;">
-                <button id="openAddModalBtn" type="button" class="btn-tambah">
-                    <span class="icon-plus-circle">
-                        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                            <line x1="6" y1="2" x2="6" y2="10"></line>
-                            <line x1="2" y1="6" x2="10" y2="6"></line>
-                        </svg>
-                    </span>
-                    <span>Tambah Program Studi</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- KARTU PROGRAM STUDI (3 KOLOM) -->
     <section id="prodiGrid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-8">
@@ -783,16 +565,6 @@ header.topbar,
 </div>
 
 <script>
-    // Sembunyikan header bawaan layouts.app
-    (function hideLayoutHeader() {
-        const prodiPage = document.querySelector('.prodi-page');
-        if (!prodiPage || !prodiPage.parentElement) return;
-        Array.from(prodiPage.parentElement.children).forEach(el => {
-            if (el !== prodiPage && !el.classList.contains('prodi-ambient-glow')) {
-                el.style.display = 'none';
-            }
-        });
-    })();
 
     window.PRODI_URL = {
         alumni: "{{ Route::has('alumni.index') ? route('alumni.index') : '#' }}",
@@ -842,19 +614,6 @@ header.topbar,
         }
         el.textContent = pesan || '';
         el.style.display = pesan ? 'block' : 'none';
-    }
-
-    // Popover Lonceng Notifikasi
-    const bellNotifBtn = document.getElementById('bellNotifBtn');
-    const bellNotifPopover = document.getElementById('bellNotifPopover');
-    const bellNotifProdiCount = document.getElementById('bellNotifProdiCount');
-
-    if (bellNotifBtn && bellNotifPopover) {
-        bellNotifBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            bellNotifPopover.classList.toggle('hidden');
-        });
-        bellNotifPopover.addEventListener('click', (e) => e.stopPropagation());
     }
 
     // =========================================================================
@@ -922,9 +681,6 @@ header.topbar,
 
     document.addEventListener('click', () => {
         closeAllCustomDropdowns();
-        if (bellNotifPopover && !bellNotifPopover.classList.contains('hidden')) {
-            bellNotifPopover.classList.add('hidden');
-        }
     });
 
     // Data Program Studi (dari database)
@@ -933,9 +689,6 @@ header.topbar,
     const gridContainer = document.getElementById('prodiGrid');
 
     function renderProdiGrid() {
-        if (bellNotifProdiCount) {
-            bellNotifProdiCount.textContent = `${prodiList.length} program studi aktif terdaftar`;
-        }
 
         // Tampilan kosong kalau belum ada program studi
         if (prodiList.length === 0) {

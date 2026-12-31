@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -14,20 +15,17 @@ class ProfilController extends Controller
     {
         $user = $request->user()->load('approver');
 
-        // Akan diisi dari fitur Activity Log (dikerjakan anggota lain). Sementara kosong.
-        // Untuk melihat tampilan seperti desain, buka komentar contoh di bawah (hapus nanti):
-        // $aktivitas = collect([
-        //     ['jenis' => 'Import', 'keterangan' => 'Import_Alumni_2007.xlsx', 'waktu' => now()],
-        //     ['jenis' => 'Verifikasi', 'keterangan' => 'Contoh keterangan aktivitas', 'waktu' => now()->subDay()],
-        //     ['jenis' => 'Ekspor', 'keterangan' => 'Laporan Alumni per Program Studi', 'waktu' => now()->subDays(2)],
-        // ]);
         $aktivitas = collect();
 
         return view('profil.index', compact('user', 'aktivitas'));
     }
 
-    public function updateNama(Request $request): RedirectResponse
-    {
+    // Mengubah nama pengguna
+    public function updateNama(
+        Request $request,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
         ], [
@@ -35,11 +33,27 @@ class ProfilController extends Controller
             'name.max' => 'Nama maksimal 100 karakter.',
         ]);
 
-        $request->user()->update(['name' => $data['name']]);
+        $user = $request->user();
+        $namaLama = $user->name;
+
+        $user->update([
+            'name' => $data['name'],
+        ]);
+
+        $activityLogger->log(
+            'profile.update_name',
+            'Pengguna mengubah nama profil.',
+            $user,
+            [
+                'old' => $namaLama,
+                'new' => $user->name,
+            ]
+        );
 
         return back()->with('status_nama', 'Nama berhasil diubah.');
     }
 
+    // Mengubah foto profil
     public function updateFoto(Request $request): RedirectResponse
     {
         $request->validate([
@@ -55,16 +69,19 @@ class ProfilController extends Controller
         $user = $request->user();
         $pathBaru = $request->file('foto')->store('foto-profil', 'public');
 
-        // Hapus foto lama supaya folder tidak menumpuk
+        // Hapus foto lama
         if ($user->foto) {
             Storage::disk('public')->delete($user->foto);
         }
 
-        $user->forceFill(['foto' => $pathBaru])->save();
+        $user->forceFill([
+            'foto' => $pathBaru,
+        ])->save();
 
         return back()->with('status_foto', 'Foto profil berhasil diubah.');
     }
 
+    // Menghapus foto profil
     public function hapusFoto(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -77,12 +94,19 @@ class ProfilController extends Controller
         return back()->with('status_foto', 'Foto profil berhasil dihapus.');
     }
 
-    public function updatePassword(Request $request): RedirectResponse
-    {
+    // Mengubah password pengguna
+    public function updatePassword(
+        Request $request,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
         $data = $request->validate([
             'password_lama' => ['required', 'current_password'],
             'password_baru' => [
-                'required', 'string', 'min:8', 'max:72',
+                'required',
+                'string',
+                'min:8',
+                'max:72',
                 'different:password_lama',
                 'confirmed',
             ],
@@ -96,10 +120,17 @@ class ProfilController extends Controller
             'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
-        $request->user()->forceFill([
+        $user = $request->user();
+
+        $user->forceFill([
             'password' => Hash::make($data['password_baru']),
             'must_change_password' => false,
         ])->save();
+
+        $activityLogger->log(
+            'profile.update_password',
+            'Pengguna berhasil mengubah password.'
+        );
 
         return back()->with('status_password', 'Password berhasil diubah.');
     }

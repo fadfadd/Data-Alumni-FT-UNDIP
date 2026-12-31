@@ -21,7 +21,6 @@ class AlumniExcelSeeder extends Seeder
         }
 
         // Kosongkan hasil impor sebelumnya agar tidak dobel saat dijalankan ulang
-        DB::table('alumnis')->where('metode_input', 'Impor')->delete();
 
         $files = File::files($folderPath);
         $nimCounter = [];
@@ -82,6 +81,14 @@ class AlumniExcelSeeder extends Seeder
                     $nim = $nimClean . '-DUP' . $nimCounter[$nimClean];
                 }
 
+                $nim = mb_substr($nim, 0, 30);
+
+                // Lewati NIM yang sudah terdaftar agar data lama tidak tertimpa.
+                if (DB::table('alumni')->where('nim', $nim)->exists()) {
+                    $this->command->warn("NIM {$nim} sudah terdaftar. Baris dilewati.");
+                    continue;
+                }
+
                 $tglLulus = $this->parseDate($mapped['tanggal_lulus'] ?? $mapped['tgl_lulus'] ?? null);
                 $tglLahir = $this->parseDate($mapped['tanggal_lahir'] ?? $mapped['tgl_lahir'] ?? null);
 
@@ -116,7 +123,7 @@ class AlumniExcelSeeder extends Seeder
 
                 $batch[] = [
                     'nama' => mb_substr($namaFinal, 0, 255),
-                    'nim' => mb_substr($nim, 0, 255),
+                    'nim' => mb_substr($nim, 0, 30),
                     'program_studi' => $prodi,
                     'tanggal_lulus' => $tglLulus,
                     'tahun_lulus' => $tahunLulus,
@@ -126,7 +133,10 @@ class AlumniExcelSeeder extends Seeder
                     'alamat' => $alamat,
                     'kota' => isset($mapped['kota']) ? mb_substr((string) $mapped['kota'], 0, 255) : null,
                     'pulau' => $pulau,
-                    'no_telp' => isset($mapped['no_telp']) ? mb_substr((string) $mapped['no_telp'], 0, 255) : null,
+                    'no_telepon' => isset($mapped['no_telepon']) ? mb_substr((string) $mapped['no_telepon'], 0, 20) : (isset($mapped['no_telp']) ? mb_substr((string) $mapped['no_telp'], 0, 20) : null),
+                    'email' => $mapped['email'] ?? null,
+                    'angkatan' => null,
+                    'tahun_masuk' => null,
                     'judul_ta' => $mapped['judul_ta'] ?? $mapped['judul_skripsi'] ?? null,
                     'diinput_oleh' => 'Admin Fakultas',
                     'metode_input' => 'Impor',
@@ -138,7 +148,7 @@ class AlumniExcelSeeder extends Seeder
 
             if (!empty($batch)) {
                 foreach (array_chunk($batch, 500) as $chunk) {
-                    DB::table('alumnis')->insert($chunk);
+                    DB::table('alumni')->insert($chunk);
                 }
             }
         }

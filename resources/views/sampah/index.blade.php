@@ -5,13 +5,24 @@
 @section('judul', 'Sampah')
 @section('subjudul', 'Data yang dihapus masih dapat dipulihkan. Penghapusan permanent hanya dapat dilakukan Superadmin')
 
+@section('page-actions')
+    <button id="restoreAllBtn" type="button" class="btn-pulihkan-semua px-4 py-2 text-[11.5px] font-semibold flex items-center gap-2 cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-[#DFB848] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+        </svg>
+        <span>Pulihkan Semua</span>
+    </button>
+    <button id="emptyTrashBtn" type="button" class="btn-kosongkan-sampah px-4 py-2 text-[11.5px] font-semibold flex items-center gap-2 cursor-pointer">
+        <svg id="emptyTrashIcon" class="w-3.5 h-3.5 text-[#FFE18E] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9.2 3.5H14.8L16.3 5.5H20.5V8H3.5V5.5H7.7L9.2 3.5ZM5.5 9.5H18.5V19C18.5 20.38 17.38 21.5 16 21.5H8C6.62 21.5 5.5 20.38 5.5 19V9.5ZM8.8 12.2V18.5H10.7V12.2H8.8ZM13.3 12.2V18.5H15.2V12.2H13.3Z"/>
+        </svg>
+        <span>Kosongkan Sampah</span>
+    </button>
+@endsection
+
 @section('content')
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sampah - Fakultas Teknik UNDIP</title>
+@push('styles')
     <!-- Google Font Alexandria & Montserrat -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +33,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            corePlugins: { preflight: false },
             theme: {
                 extend: {
                     fontFamily: {
@@ -44,134 +56,19 @@
         }
     </script>
     <style>
-        *, *::before, *::after {
+        .sampah-page {
+            color: #0B2852;
+            font-family: 'Alexandria', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .sampah-page *,
+        .sampah-page *::before,
+        .sampah-page *::after {
             font-family: 'Alexandria', sans-serif;
             box-sizing: border-box;
         }
-        body {
-            background-color: #FFFFFF;
-            color: #0B2852;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
 
-        /* ===== Sidebar (Sesuai style layout.css) ===== */
-        aside.sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 40;
-            width: 245px;
-            min-width: 245px;
-            max-width: 245px;
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem 0.9rem 0.9rem;
-            overflow-y: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            color: #fff;
-            background: linear-gradient(180deg, #082250 0%, #0f3470 55%, #1a4687 100%);
-        }
-        aside.sidebar::-webkit-scrollbar { display: none; }
-        aside.sidebar, aside.sidebar * {
-            font-family: "Montserrat", system-ui, sans-serif;
-            line-height: normal;
-        }
-        aside.sidebar .sb-logo { text-align: center; margin-bottom: 1.2rem; }
-        aside.sidebar .sb-nav { flex: 1; }
-        aside.sidebar .sb-judul {
-            margin: 1.1rem 0 0.35rem 0.6rem;
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.85);
-        }
-        aside.sidebar .sb-item {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.5rem 0.6rem;
-            margin-bottom: 0.1rem;
-            border-radius: 10px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.62);
-            text-decoration: none;
-        }
-        aside.sidebar .sb-item svg { width: 1rem !important; height: 1rem !important; flex: 0 0 1rem; fill: currentColor; }
-        aside.sidebar .sb-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-        aside.sidebar .sb-item.aktif { background: #0a2150; color: #f5c93c; }
-        aside.sidebar .sb-badge {
-            margin-left: auto;
-            min-width: 1.15rem;
-            height: 1.15rem;
-            padding: 0 0.3rem;
-            display: grid;
-            place-items: center;
-            border-radius: 999px;
-            background: #fff;
-            color: #0b2454;
-            font-size: 0.62rem;
-            font-weight: 800;
-        }
-        aside.sidebar .sb-user {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin-top: 1rem;
-            padding: 0.55rem 0.65rem;
-            border-radius: 12px;
-            background: #fff;
-            color: #0b2454;
-        }
-        aside.sidebar .sb-user .avatar {
-            display: grid;
-            place-items: center;
-            flex: 0 0 auto;
-            width: 2rem;
-            height: 2rem;
-            border-radius: 50%;
-            overflow: hidden;
-            background: #0b2454;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-        }
-        aside.sidebar .sb-user strong {
-            display: block;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-        aside.sidebar .sb-user span { font-size: 0.62rem; color: #6b7280; }
-        aside.sidebar .sb-foot {
-            margin: 0.6rem 0 0;
-            text-align: center;
-            font-size: 0.55rem;
-            letter-spacing: 0.12em;
-            color: rgba(255, 255, 255, 0.4);
-        }
-
-        /* ===== Main Content & Header dari Codingan Dashboard ===== */
-        .main-content {
-            margin-left: 245px;
-            min-height: 100vh;
-            background: #FFFFFF;
-            position: relative;
-        }
-        .ambient-glow {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 500px;
-            height: 200px;
-            background: radial-gradient(ellipse at 95% 0%, rgba(23, 71, 127, 0.35) 0%, rgba(246, 206, 98, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
-            pointer-events: none;
-            z-index: 1;
-        }
-        .dashboard-main-title {
+        .sampah-page .dashboard-main-title {
             position: relative;
             font-size: 34px;
             font-weight: 800;
@@ -181,7 +78,7 @@
             display: inline-block;
             user-select: none;
         }
-        .dashboard-main-title::before {
+        .sampah-page .dashboard-main-title::before {
             content: attr(data-text);
             position: absolute;
             left: 0;
@@ -191,7 +88,7 @@
             -webkit-text-fill-color: #FFFFFF;
             filter: drop-shadow(0px 2px 5px rgba(11, 40, 82, 0.16));
         }
-        .dashboard-main-title::after {
+        .sampah-page .dashboard-main-title::after {
             content: attr(data-text);
             position: absolute;
             left: 0;
@@ -464,139 +361,40 @@
         #perPageTriggerBtn,
         #perPageMenuList .per-page-option { font-size: 10.5px; }
 
-        .app-main { display: none !important; }
-        .app { height: 0 !important; min-height: 0 !important; overflow: visible !important; }
-        body.app-body { min-height: 0 !important; }
+        /* RESPONSIVE HALAMAN SAMPAH */
+        @media (max-width: 640px) {
+            .sampah-page {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .sampah-page .search-navy-box {
+                padding: 12px;
+            }
+
+            .sampah-page .trash-item-card {
+                padding: 12px !important;
+            }
+
+            .sampah-page .trash-item-card .shrink-0 {
+                max-width: 100%;
+            }
+
+            .sampah-page #paginationBar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .sampah-page #paginationBar > * {
+                max-width: 100%;
+            }
+        }
+
     </style>
-</head>
-<body class="antialiased">
+@endpush
 
-    @php
-        $pengguna = auth()->user();
-        $profilUrl = Route::has('profil') ? route('profil') : url('/profil');
-    @endphp
-
-    <!-- SIDEBAR NAVIGASI -->
-    <aside class="sidebar">
-        <div class="sb-logo">
-            <div class="w-16 h-16 mx-auto mb-2 rounded-full bg-white/10 border border-white/25 flex items-center justify-center font-extrabold text-sm tracking-wider text-[#FFE18E]">
-                UNDIP
-            </div>
-            <div class="text-[11px] font-bold tracking-widest uppercase text-white/90">Fakultas Teknik</div>
-        </div>
-
-        <nav class="sb-nav">
-            <div class="sb-judul">Menu Utama</div>
-            <a href="dashboard.html" class="sb-item">
-                <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-                <span>Dashboard</span>
-            </a>
-            <a href="alum.html" class="sb-item">
-                <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <span>Data Alumni</span>
-            </a>
-            <a href="program studi.html" class="sb-item">
-                <svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
-                <span>Program Studi</span>
-            </a>
-
-            <div class="sb-judul">Sistem</div>
-            <a href="sampah.html" class="sb-item aktif">
-                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                <span>Sampah</span>
-                <span id="sidebarTrashBadge" class="sb-badge">24</span>
-            </a>
-        </nav>
-
-        <div class="sb-user">
-            <div class="avatar">
-                @if ($pengguna->foto)
-                    <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" style="width:100%;height:100%;object-fit:cover;">
-                @else
-                    {{ $pengguna->initials() }}
-                @endif
-            </div>
-            <div>
-                <strong>{{ $pengguna->name }}</strong>
-                <span>{{ $pengguna->roleLabel() }}</span>
-            </div>
-        </div>
-        <div class="sb-foot">FT UNDIP · 2026</div>
-    </aside>
-
-    <!-- MAIN CONTENT WORKSPACE -->
-    <main class="main-content px-9 py-6">
-        <div class="ambient-glow"></div>
-
-        <!-- HEADER SECTION -->
-        <div class="relative z-30 flex items-end justify-between gap-4 mb-5">            <div>
-                <div class="text-[11.5px] font-normal text-[#989898] mb-1.5">
-                    Fakultas Teknik &nbsp;&gt;&nbsp; <span class="text-[#DFB848] font-semibold">Sampah</span>
-                </div>
-                <h1 class="dashboard-main-title" data-text="Sampah">Sampah</h1>
-                <p class="text-[12.5px] text-[#989898] mt-1 font-normal">
-                    Data yang dihapus masih dapat dipulihkan. Penghapusan permanent hanya dapat dilakukan Superadmin
-                </p>
-            </div>
-
-            <div class="flex flex-col items-end justify-between gap-4 relative">
-                <!-- Baris 1: Lonceng Notifikasi & Avatar User -->
-                <div class="flex items-center gap-3.5 relative">
-                    <button id="bellNotifBtn" type="button" class="relative p-1 hover:opacity-85 transition cursor-pointer" aria-label="Notifikasi">
-                        <svg class="w-[21px] h-[22px]" viewBox="0 0 24 25" fill="none">
-                            <defs>
-                                <linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="25" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#092246"/>
-                                    <stop offset="100%" stop-color="#17477F"/>
-                                </linearGradient>
-                                <mask id="bellCutoutMask">
-                                    <rect width="24" height="25" fill="white"/>
-                                    <circle cx="18.6" cy="5.6" r="5.3" fill="black"/>
-                                </mask>
-                            </defs>
-                            <g mask="url(#bellCutoutMask)" fill="url(#bellGrad)">
-                                <path d="M12 2.2C7.3 2.2 4.2 5.4 4.2 10.1V13.8L2.2 17.5C1.7 18.4 2.3 19.5 3.4 19.5H20.6C21.7 19.5 22.3 18.4 21.8 17.5L19.8 13.8V10.1C19.8 5.4 16.7 2.2 12 2.2Z"/>
-                                <path d="M8.7 20.8C9.2 22.4 10.5 23.5 12 23.5C13.5 23.5 14.8 22.4 15.3 20.8H8.7Z"/>
-                            </g>
-                            <circle cx="18.6" cy="5.6" r="3.1" fill="url(#bellGrad)"/>
-                        </svg>
-                    </button>
-
-                    <div id="bellNotifPopover" class="bell-notif-popover hidden absolute top-[44px] right-[44px] w-[262px] px-5 py-4 z-30 select-none">
-                        <div class="text-[13px] font-bold text-[#0B2852] leading-tight">Notifikasi</div>
-                        <div id="bellNotifTrashCount" class="text-[11.5px] text-[#8E96A4] mt-1 font-normal">
-                            24 data berada di dalam Sampah
-                        </div>
-                    </div>
-
-                    <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
-                        @if ($pengguna->foto)
-                            <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" class="w-full h-full object-cover">
-                        @else
-                            {{ $pengguna->initials() }}
-                        @endif
-                    </a>
-                </div>
-
-                <!-- Baris 2: Tombol Pulihkan Semua & Kosongkan Sampah -->
-                <div class="flex items-center gap-3">
-                    <button id="restoreAllBtn" type="button" class="btn-pulihkan-semua px-4 py-2 text-[11.5px] font-semibold flex items-center gap-2 cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-[#DFB848] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 14L4 9l5-5"/>
-                            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
-                        </svg>
-                        <span>Pulihkan Semua</span>
-                    </button>
-
-                    <button id="emptyTrashBtn" type="button" class="btn-kosongkan-sampah px-4 py-2 text-[11.5px] font-semibold flex items-center gap-2 cursor-pointer">
-                        <svg id="emptyTrashIcon" class="w-3.5 h-3.5 text-[#FFE18E] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M9.2 3.5H14.8L16.3 5.5H20.5V8H3.5V5.5H7.7L9.2 3.5ZM5.5 9.5H18.5V19C18.5 20.38 17.38 21.5 16 21.5H8C6.62 21.5 5.5 20.38 5.5 19V9.5ZM8.8 12.2V18.5H10.7V12.2H8.8ZM13.3 12.2V18.5H15.2V12.2H13.3Z"/>
-                        </svg>
-                        <span>Kosongkan Sampah</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+    <div class="sampah-page">
 
         <!-- BANNER PEMBERITAHUAN KHUSUS NON-SUPERADMIN -->
         <div id="adminUnivNoticeBanner" class="hidden relative z-10 role-notice-banner px-4 py-3 mb-5 flex items-center gap-3 text-[11.5px]">
@@ -611,10 +409,10 @@
         </div>
 
         <!-- KOTAK BIRU SEARCH & FILTER -->
-        <section class="relative z-20 search-navy-box p-4 mb-5">
+        <section class="relative z-20 search-navy-box p-4 mb-5 w-full min-w-0">
             <div class="flex flex-wrap items-center gap-3.5">
                 <!-- Input Cari -->
-                <div class="relative flex-1 min-w-[240px]">
+                <div class="relative flex-1 min-w-0 w-full sm:min-w-[240px]">
                     <svg class="w-4 h-4 text-[#989898] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
                     </svg>
@@ -622,7 +420,7 @@
                 </div>
 
                 <!-- DROPDOWN FILTER TANGGAL -->
-                <div id="customDateDropdown" class="relative w-[196px] select-none">
+                <div id="customDateDropdown" class="relative w-full sm:w-[196px] select-none">
                     <button id="dateDropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-full px-4 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
                         <span class="flex items-center gap-2 truncate">
                             <svg class="w-4 h-4 text-[#0B2852] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -684,7 +482,7 @@
                 </div>
 
                 <!-- CUSTOM DROPDOWN JENIS DATA -->
-                <div id="customTypeDropdown" class="relative w-[176px] select-none">
+                <div id="customTypeDropdown" class="relative w-full sm:w-[176px] select-none">
                     <button id="dropdownTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" class="search-input-gold w-full bg-white rounded-full px-4 py-2.5 text-[12px] font-medium text-[#0B2852] flex items-center justify-between gap-2 transition hover:bg-slate-50 cursor-pointer">
                         <span id="dropdownSelectedLabel">Semua Jenis</span>
                         <svg id="dropdownChevron" class="w-4 h-4 text-[#0B2852] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -802,7 +600,7 @@
                 Reset pencarian
             </button>
         </section>
-    </main>
+    </div>
 
     <script>
         // Peran dari akun yang sedang login
@@ -852,17 +650,6 @@
         let selectedType = 'Semua';
         let dateSortMode = 'newest';
         let specificDateFilter = '';
-
-        const bellNotifBtn = document.getElementById('bellNotifBtn');
-        const bellNotifPopover = document.getElementById('bellNotifPopover');
-        const bellNotifTrashCount = document.getElementById('bellNotifTrashCount');
-        const sidebarTrashBadge = document.getElementById('sidebarTrashBadge');
-
-        bellNotifBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            bellNotifPopover.classList.toggle('hidden');
-        });
-        bellNotifPopover.addEventListener('click', (e) => e.stopPropagation());
 
         const trashListContainer = document.getElementById('trashListContainer');
         const paginationBar = document.getElementById('paginationBar');
@@ -1122,9 +909,6 @@
         });
 
         document.addEventListener('click', (e) => {
-            if (!bellNotifPopover.classList.contains('hidden')) {
-                bellNotifPopover.classList.add('hidden');
-            }
             if (!customTypeDropdown.contains(e.target)) {
                 toggleTypeDropdown(false);
             }
@@ -1235,8 +1019,6 @@
             const filtered = getFilteredAndSortedItems();
             const anyChecked = trashItems.some(item => item.checked);
 
-            bellNotifTrashCount.textContent = `${trashItems.length} data berada di dalam Sampah`;
-            if (sidebarTrashBadge) sidebarTrashBadge.textContent = trashItems.length;
             restoreAllBtn.disabled = trashItems.length === 0;
             if (isSuperAdmin) {
                 emptyTrashBtn.disabled = trashItems.length === 0;
@@ -1323,7 +1105,7 @@
                                 </div>
 
                                 <!-- Tombol Pulihkan & Ikon Hapus Permanen -->
-                                <div class="flex items-center gap-2 shrink-0">
+                                <div class="flex flex-wrap items-center gap-2 shrink-0 max-[480px]:w-full max-[480px]:justify-start">
                                     <button type="button" ${disabledAttr} onclick="handleTwoStepAction(event, ${item.id}, 'restore')" class="action-two-step-btn btn-pill-restore ${isRestoreArmed ? 'is-armed' : ''} px-3.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 ${anyChecked ? '' : 'cursor-pointer'}">
                                         <svg class="w-3.5 h-3.5 ${restoreIconColor} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M9 14L4 9l5-5"/>
@@ -1513,5 +1295,4 @@
 
         applyRoleUI();
     </script>
-</body>
-</html>
+@endsection

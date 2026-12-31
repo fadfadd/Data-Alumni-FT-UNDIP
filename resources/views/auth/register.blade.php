@@ -24,7 +24,6 @@
 
             <form method="POST" action="{{ route('register.store') }}">
                 @csrf
-                
 
                 <label for="name">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">

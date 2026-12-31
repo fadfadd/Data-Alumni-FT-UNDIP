@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumni;
+use App\Models\User;
 use App\Models\VerifikasiAlumni;
+use App\Notifications\VerifikasiAlumniNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class VerifikasiAlumniController extends Controller
 {
@@ -66,6 +69,15 @@ class VerifikasiAlumniController extends Controller
 
         $verifikasi->update(['status' => 'diterima']);
 
+        Notification::send(
+            User::where('status', User::STATUS_ACTIVE)->get(),
+            new VerifikasiAlumniNotification(
+                'telah diterima dan masuk ke Data Alumni',
+                $verifikasi->nama,
+                $verifikasi->nim
+            )
+        );
+
         return back()->with('success', "Data {$verifikasi->nama} diterima dan masuk ke Data Alumni.");
     }
 
@@ -73,6 +85,15 @@ class VerifikasiAlumniController extends Controller
     public function tolak(VerifikasiAlumni $verifikasi)
     {
         $verifikasi->update(['status' => 'ditolak']);
+
+        Notification::send(
+            User::where('status', User::STATUS_ACTIVE)->get(),
+            new VerifikasiAlumniNotification(
+                'telah ditolak',
+                $verifikasi->nama,
+                $verifikasi->nim
+            )
+        );
 
         return back()->with('success', "Data {$verifikasi->nama} ditolak.");
     }
@@ -87,7 +108,7 @@ class VerifikasiAlumniController extends Controller
         $fileName = $request->file('file_import')->getClientOriginalName();
 
         // Contoh memasukkan data dari file yang diunggah ke antrean verifikasi
-        VerifikasiAlumni::create([
+        $verifikasi = VerifikasiAlumni::create([
             'nim'           => '210878' . rand(1000, 9999),
             'nama'          => 'Reza Fahlevi',
             'program_studi' => 'Teknik Sipil',
@@ -96,6 +117,15 @@ class VerifikasiAlumniController extends Controller
             'sumber_file'   => $fileName,
             'status'        => 'menunggu',
         ]);
+
+        Notification::send(
+            User::where('status', User::STATUS_ACTIVE)->get(),
+            new VerifikasiAlumniNotification(
+                'masuk ke antrean verifikasi',
+                $verifikasi->nama,
+                $verifikasi->nim
+            )
+        );
 
         return back()->with('success', "File {$fileName} berhasil diunggah ke antrean verifikasi.");
     }
