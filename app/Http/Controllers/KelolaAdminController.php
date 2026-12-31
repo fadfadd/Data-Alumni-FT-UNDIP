@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,49 +34,137 @@ class KelolaAdminController extends Controller
         return view('kelola-admin.index', compact('akun', 'pending', 'statistik'));
     }
 
-    public function konfirmasi(Request $request, User $user): RedirectResponse
-    {
+    // Menyetujui pendaftaran akun
+    public function konfirmasi(
+        Request $request,
+        User $user,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
         if ($user->status !== User::STATUS_PENDING) {
             return back()->with('galat', 'Akun ini tidak sedang menunggu konfirmasi.');
         }
 
-        $user->forceFill([
-            'status' => User::STATUS_ACTIVE,
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ])->save();
+        $statusLama = $user->status;
+
+        DB::transaction(function () use ($request, $user, $activityLogger, $statusLama) {
+
+            $user->forceFill([
+                'status' => User::STATUS_ACTIVE,
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+            ])->save();
+
+            $activityLogger->log(
+                'admin.verifikasi',
+                'Super Admin menyetujui pendaftaran akun ' . $user->name . '.',
+                $user,
+                [
+                    'old' => $statusLama,
+                    'new' => $user->status,
+                ]
+            );
+
+        });
 
         return back()->with('sukses', 'Akun ' . $user->name . ' dikonfirmasi dan sudah bisa login.');
     }
 
-    public function tolak(User $user): RedirectResponse
-    {
+    // Menolak pendaftaran akun
+    public function tolak(
+        User $user,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
         if ($user->status !== User::STATUS_PENDING) {
             return back()->with('galat', 'Akun ini tidak sedang menunggu konfirmasi.');
         }
 
-        $user->forceFill(['status' => User::STATUS_REJECTED])->save();
+        $statusLama = $user->status;
+
+        DB::transaction(function () use ($user, $activityLogger, $statusLama) {
+
+            $user->forceFill([
+                'status' => User::STATUS_REJECTED,
+            ])->save();
+
+            $activityLogger->log(
+                'admin.tolak',
+                'Super Admin menolak pendaftaran akun ' . $user->name . '.',
+                $user,
+                [
+                    'old' => $statusLama,
+                    'new' => $user->status,
+                ]
+            );
+
+        });
 
         return back()->with('sukses', 'Pendaftaran ' . $user->name . ' ditolak.');
     }
 
-    public function status(Request $request, User $user): RedirectResponse
-    {
+    // Mengaktifkan atau menonaktifkan akun
+    public function status(
+        Request $request,
+        User $user,
+        ActivityLogger $activityLogger
+    ): RedirectResponse {
+
         if ($user->is($request->user())) {
             return back()->with('galat', 'Anda tidak dapat menonaktifkan akun sendiri.');
         }
 
         if ($user->status === User::STATUS_ACTIVE) {
-            $user->forceFill(['status' => User::STATUS_DISABLED])->save();
 
-            // Akhiri sesi yang sedang berjalan supaya langsung keluar
-            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $statusLama = $user->status;
+
+            DB::transaction(function () use ($user, $activityLogger, $statusLama) {
+
+                $user->forceFill([
+                    'status' => User::STATUS_DISABLED,
+                ])->save();
+
+                $activityLogger->log(
+                    'admin.nonaktifkan',
+                    'Super Admin menonaktifkan akun ' . $user->name . '.',
+                    $user,
+                    [
+                        'old' => $statusLama,
+                        'new' => $user->status,
+                    ]
+                );
+
+                // Mengakhiri sesi pengguna yang dinonaktifkan
+                DB::table('sessions')
+                    ->where('user_id', $user->id)
+                    ->delete();
+
+            });
 
             return back()->with('sukses', 'Akun ' . $user->name . ' dinonaktifkan.');
         }
 
         if ($user->status === User::STATUS_DISABLED) {
-            $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
+
+            $statusLama = $user->status;
+
+            DB::transaction(function () use ($user, $activityLogger, $statusLama) {
+
+                $user->forceFill([
+                    'status' => User::STATUS_ACTIVE,
+                ])->save();
+
+                $activityLogger->log(
+                    'admin.aktifkan',
+                    'Super Admin mengaktifkan kembali akun ' . $user->name . '.',
+                    $user,
+                    [
+                        'old' => $statusLama,
+                        'new' => $user->status,
+                    ]
+                );
+
+            });
 
             return back()->with('sukses', 'Akun ' . $user->name . ' diaktifkan kembali.');
         }

@@ -1,28 +1,42 @@
 @extends('layouts.app')
 
 @section('title', 'Program Studi')
-@section('breadcrumb', 'Program Studi')
+@section('breadcrumb', 'Direktori / Program Studi')
 @section('judul', 'Program Studi')
-@section('subjudul', 'Atur daftar studi Fakultas Teknik')
+@section('subjudul', 'Atur daftar program studi Fakultas Teknik')
+
+@section('page-actions')
+    <button id="openAddModalBtn" type="button" class="btn-tambah">
+        <span class="icon-plus-circle">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="2" x2="6" y2="10"></line>
+                <line x1="2" y1="6" x2="10" y2="6"></line>
+            </svg>
+        </span>
+        <span>Tambah Program Studi</span>
+    </button>
+@endsection
+
+@push('styles')
+    <script>
+        tailwind.config = {
+            corePlugins: { preflight: false },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Alexandria', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+@endpush
 
 @section('content')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    tailwind.config = {
-        corePlugins: { preflight: false },
-        theme: {
-            extend: {
-                fontFamily: {
-                    sans: ['Alexandria', 'sans-serif'],
-                }
-            }
-        }
-    };
-</script>
 
 <style>
 /* =========================================================
@@ -34,85 +48,38 @@
     box-sizing: border-box;
 }
 
-/* Sembunyikan header bawaan layouts.app agar diganti header custom
-   yang persis dengan gaya halaman Sampah (Judul + Breadcrumb + Subjudul + 2 Tombol Biru + Tombol Emas) */
-.page-header,
-.content-header,
-header.topbar,
-.topbar {
-    display: none !important;
-}
-
-/* Ambient Glow Kanan Atas (dari halaman Sampah) */
-.prodi-ambient-glow {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 500px;
-    height: 200px;
-    background: radial-gradient(ellipse at 95% 0%, rgba(23, 71, 127, 0.35) 0%, rgba(246, 206, 98, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* Judul Utama (dari halaman Sampah) */
-.prodi-page .dashboard-main-title {
-    position: relative;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: transparent;
-    line-height: 1.15;
-    display: inline-block;
-    user-select: none;
-    margin: 0;
-}
-.prodi-page .dashboard-main-title::before {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 1;
-    -webkit-text-stroke: 6px #FFFFFF;
-    -webkit-text-fill-color: #FFFFFF;
-    filter: drop-shadow(0px 2px 5px rgba(11, 40, 82, 0.16));
-}
-.prodi-page .dashboard-main-title::after {
-    content: attr(data-text);
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 2;
-    background: linear-gradient(180deg, #1B5294 0%, #082145 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Popover Lonceng Notifikasi (dari halaman Sampah) */
-.prodi-page .bell-notif-popover {
-    background: #FFFFFF;
-    border: 1px solid #F1F5F9;
-    box-shadow: 0 12px 32px rgba(11, 40, 82, 0.14);
-    border-radius: 18px;
-}
-
-/* Tombol Tambah Program Studi (Linear Atas 0% #E6BE4F -> Bawah 100% #FFE18E + Bayangan) */
-.prodi-page .btn-tambah {
+/* Tombol Tambah Program Studi */
+.btn-tambah {
     background: linear-gradient(180deg, #E6BE4F 0%, #FFE18E 100%);
     box-shadow: 0 8px 18px rgba(173, 138, 42, 0.28);
     color: #FFFFFF;
     border: none;
+    border-radius: 9999px;
+    padding: 8px 18px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
     transition: all 0.2s ease;
 }
-.prodi-page .btn-tambah:hover {
+.btn-tambah:hover {
     transform: translateY(-1px);
     filter: brightness(1.02);
     box-shadow: 0 10px 22px rgba(173, 138, 42, 0.36);
 }
 .prodi-page .btn-tambah .icon-plus-circle {
+    width: 17px;
+    height: 17px;
+    border-radius: 9999px;
     background-color: #FFFFFF;
     color: #E6BE4F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* Kartu Program Studi */
@@ -158,16 +125,18 @@ header.topbar,
     background: linear-gradient(90deg, #E5B942 0%, #F7D774 100%);
 }
 
-/* Input & Select Modal */
+/* =========================================================
+   INPUT & CUSTOM DROPDOWN (PINGGIRAN KUNING SAAT DIPENCET)
+   ========================================================= */
 .prodi-page .design-input {
     width: 100%;
     background: #FFFFFF;
-    border: 1px solid #D5DEE9;
-    border-radius: 8px;
+    border: 1.5px solid #D5DEE9;
+    border-radius: 10px;
     padding: 10px 14px;
     font-size: 11.5px;
-    font-weight: 400;
-    color: #4A5568;
+    font-weight: 500;
+    color: #0B2852;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .prodi-page .design-input::placeholder {
@@ -176,17 +145,102 @@ header.topbar,
 }
 .prodi-page .design-input:focus {
     outline: none;
-    border-color: #0B2852;
+    border-color: #E6BE4F;
     color: #0B2852;
-    box-shadow: 0 0 0 2.5px rgba(11, 40, 82, 0.08);
+    box-shadow: 0 0 0 3px rgba(230, 190, 79, 0.22);
 }
-.prodi-page .design-select {
-    appearance: none;
-    color: #4A5568;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 38px;
+
+/* Custom Dropdown Wrapper */
+.prodi-page .custom-dropdown {
+    position: relative;
+    width: 100%;
+}
+
+/* Tombol Trigger Dropdown */
+.prodi-page .custom-dropdown-btn {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1.5px solid #D5DEE9;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #0B2852;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.prodi-page .custom-dropdown-btn:focus,
+.prodi-page .custom-dropdown.is-open .custom-dropdown-btn {
+    outline: none;
+    border-color: #E6BE4F;
+    box-shadow: 0 0 0 3px rgba(230, 190, 79, 0.22);
+}
+
+.prodi-page .custom-dropdown-chevron {
+    width: 15px;
+    height: 15px;
+    color: #0B2852;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+.prodi-page .custom-dropdown.is-open .custom-dropdown-chevron {
+    transform: rotate(180deg);
+}
+
+/* Popover Menu Dropdown (Desain sesuai gambar referensi) */
+.prodi-page .custom-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid #EDF2F7;
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(11, 40, 82, 0.14);
+    z-index: 60;
+    display: none;
+}
+.prodi-page .custom-dropdown.is-open .custom-dropdown-menu {
+    display: block;
+}
+
+/* Item Pilihan dalam Dropdown */
+.prodi-page .custom-dropdown-item {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0B2852;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.prodi-page .custom-dropdown-item:hover {
+    background-color: #F4F7FB;
+}
+.prodi-page .custom-dropdown-item.is-selected {
+    background-color: #EEF3FA;
+    font-weight: 700;
+}
+.prodi-page .custom-dropdown-item .check-icon {
+    width: 15px;
+    height: 15px;
+    color: #0B2852;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.prodi-page .custom-dropdown-item.is-selected .check-icon {
+    opacity: 1;
 }
 
 /* Tombol Utama Modal Tambah & Ubah */
@@ -210,11 +264,12 @@ header.topbar,
     background: linear-gradient(180deg, #133B70 0%, #0B2852 100%);
 }
 
-/* Tombol Utama Modal Hapus */
+/* Tombol Utama Modal Hapus (Tanpa bayangan) */
 .prodi-page .btn-modal-danger {
-    background: #FDF2F2;
-    border: 1.5px solid #F5C2C2;
-    color: #D94E4E;
+    background: linear-gradient(180deg, #DF0202 0%, #7E0000 100%);
+    border: none;
+    box-shadow: none;
+    color: #FFFFFF;
     font-size: 11.5px;
     font-weight: 600;
     border-radius: 10px;
@@ -227,83 +282,12 @@ header.topbar,
     cursor: pointer;
 }
 .prodi-page .btn-modal-danger:hover {
-    background: #FCE6E6;
-    border-color: #ECA8A8;
+    background: linear-gradient(180deg, #EC0909 0%, #920000 100%);
+    box-shadow: none;
 }
 </style>
 
-<div class="prodi-ambient-glow"></div>
-
 <div class="prodi-page relative z-10">
-
-    <!-- HEADER SECTION (Diambil dari Halaman Sampah) -->
-    <div class="relative z-20 flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-            <div class="text-[11.5px] font-normal text-[#989898] mb-1.5">
-                Fakultas Teknik &nbsp;&gt;&nbsp; <span class="text-[#DFB848] font-semibold">Program Studi</span>
-            </div>
-            <h1 class="dashboard-main-title" data-text="Program Studi">Program Studi</h1>
-            <p class="text-[12.5px] text-[#989898] mt-1 font-normal m-0">
-                Atur daftar studi Fakultas Teknik
-            </p>
-        </div>
-
-        <div class="flex flex-col items-end justify-between gap-4 relative">
-            <!-- Baris 1: 2 Button Biru di Atas (Lonceng Notifikasi & Avatar User ke Profil) -->
-            <div class="flex items-center gap-3.5 relative">
-                <button id="bellNotifBtn" type="button" class="relative p-1 bg-transparent border-0 hover:opacity-85 transition cursor-pointer" aria-label="Notifikasi">
-                    <svg class="w-[21px] h-[22px]" viewBox="0 0 24 25" fill="none">
-                        <defs>
-                            <linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="25" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#092246"/>
-                                <stop offset="100%" stop-color="#17477F"/>
-                            </linearGradient>
-                            <mask id="bellCutoutMask">
-                                <rect width="24" height="25" fill="white"/>
-                                <circle cx="18.6" cy="5.6" r="5.3" fill="black"/>
-                            </mask>
-                        </defs>
-                        <g mask="url(#bellCutoutMask)" fill="url(#bellGrad)">
-                            <path d="M12 2.2C7.3 2.2 4.2 5.4 4.2 10.1V13.8L2.2 17.5C1.7 18.4 2.3 19.5 3.4 19.5H20.6C21.7 19.5 22.3 18.4 21.8 17.5L19.8 13.8V10.1C19.8 5.4 16.7 2.2 12 2.2Z"/>
-                            <path d="M8.7 20.8C9.2 22.4 10.5 23.5 12 23.5C13.5 23.5 14.8 22.4 15.3 20.8H8.7Z"/>
-                        </g>
-                        <circle cx="18.6" cy="5.6" r="3.1" fill="url(#bellGrad)"/>
-                    </svg>
-                </button>
-
-                <div id="bellNotifPopover" class="bell-notif-popover hidden absolute top-[44px] right-[44px] w-[262px] px-5 py-4 z-30 select-none">
-                    <div class="text-[13px] font-bold text-[#0B2852] leading-tight">Notifikasi</div>
-                    <div id="bellNotifProdiCount" class="text-[11.5px] text-[#8E96A4] mt-1 font-normal">
-                        8 program studi aktif terdaftar
-                    </div>
-                </div>
-
-                @php
-                    $userName = Auth::check() ? Auth::user()->name : 'Y';
-                    $initials = collect(explode(' ', trim($userName)))
-                        ->filter()
-                        ->take(2)
-                        ->map(fn($part) => strtoupper(substr($part, 0, 1)))
-                        ->implode('');
-                    if (strlen($initials) === 2) {
-                        $initials = substr($initials, 0, 1) . strtolower(substr($initials, 1, 1));
-                    }
-                    $profilUrl = Route::has('profil.index') ? route('profil.index') : (Route::has('profile.edit') ? route('profile.edit') : (Route::has('profile') ? route('profile') : url('/profil')));
-                @endphp
-                <a href="{{ $profilUrl }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center no-underline hover:opacity-90 transition cursor-pointer">
-                    {{ $initials ?: 'Y' }}
-                </a>
-            </div>
-
-            <!-- Baris 2: Tombol Tambah Program Studi (Sejajar Subjudul) -->
-            <div class="flex items-center">
-                <button id="openAddModalBtn" type="button" class="btn-tambah rounded-full px-5 py-2 text-[11.5px] font-semibold text-white flex items-center gap-2.5 cursor-pointer">
-                    <span class="icon-plus-circle w-[18px] h-[18px] rounded-full flex items-center justify-center font-extrabold text-[13px] leading-none">+</span>
-                    <span>Tambah Program Studi</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- KARTU PROGRAM STUDI (3 KOLOM) -->
     <section id="prodiGrid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-8">
@@ -329,24 +313,54 @@ header.topbar,
             </div>
 
             <form id="addProdiForm" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label for="addKodeProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Kode prodi <span class="text-[#E11D48]">*</span>
                         </label>
                         <input id="addKodeProdi" type="text" required minlength="3" maxlength="4" placeholder="SIP" class="design-input uppercase">
-                        <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf, contoh SIP, ARS, MNS.</p>
+                        <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf atau angka, contoh SIP, ARS, SIP2.</p>
                     </div>
-                    <div>
-                        <label for="addJenjangProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
+                    <div style="display:none;">
+                        <label class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Jenjang <span class="text-[#E11D48]">*</span>
                         </label>
-                        <select id="addJenjangProdi" class="design-input design-select cursor-pointer">
-                            <option value="S1">S1</option>
-                            <option value="S2">S2</option>
-                            <option value="S3">S3</option>
-                            <option value="D4">D4</option>
-                        </select>
+                        <!-- Custom Dropdown Jenjang (Tambah) -->
+                        <div class="custom-dropdown" data-dropdown="addJenjang">
+                            <input type="hidden" id="addJenjangProdi" value="S1">
+                            <button type="button" class="custom-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="custom-dropdown-label">S1</span>
+                                <svg class="custom-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <div class="custom-dropdown-menu" role="listbox">
+                                <button type="button" class="custom-dropdown-item is-selected" data-value="S1">
+                                    <span>S1</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="S2">
+                                    <span>S2</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="S3">
+                                    <span>S3</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="D4">
+                                    <span>D4</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -355,6 +369,7 @@ header.topbar,
                         Nama program Studi <span class="text-[#E11D48]">*</span>
                     </label>
                     <input id="addNamaProdi" type="text" required placeholder="Teknik Sipil" class="design-input">
+                    <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">Jenjang berbeda? Cantumkan jenjang di nama dan beri kode lain, contoh: Teknik Sipil (S2) dengan kode SIP2.</p>
                 </div>
 
                 <div>
@@ -402,24 +417,54 @@ header.topbar,
             <form id="editProdiForm" class="space-y-4">
                 <input type="hidden" id="editProdiIndex">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label for="editKodeProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Kode prodi <span class="text-[#E11D48]">*</span>
                         </label>
                         <input id="editKodeProdi" type="text" required minlength="3" maxlength="4" placeholder="SIP" class="design-input uppercase">
-                        <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf, contoh SIP, ARS, MNS.</p>
+                        <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">3-4 huruf atau angka, contoh SIP, ARS, SIP2.</p>
                     </div>
-                    <div>
-                        <label for="editJenjangProdi" class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
+                    <div style="display:none;">
+                        <label class="block text-[11.5px] font-semibold text-[#0B2852] mb-1.5">
                             Jenjang <span class="text-[#E11D48]">*</span>
                         </label>
-                        <select id="editJenjangProdi" class="design-input design-select cursor-pointer">
-                            <option value="S1">S1</option>
-                            <option value="S2">S2</option>
-                            <option value="S3">S3</option>
-                            <option value="D4">D4</option>
-                        </select>
+                        <!-- Custom Dropdown Jenjang (Ubah) -->
+                        <div class="custom-dropdown" data-dropdown="editJenjang">
+                            <input type="hidden" id="editJenjangProdi" value="S1">
+                            <button type="button" class="custom-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="custom-dropdown-label">S1</span>
+                                <svg class="custom-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <div class="custom-dropdown-menu" role="listbox">
+                                <button type="button" class="custom-dropdown-item is-selected" data-value="S1">
+                                    <span>S1</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="S2">
+                                    <span>S2</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="S3">
+                                    <span>S3</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                                <button type="button" class="custom-dropdown-item" data-value="D4">
+                                    <span>D4</span>
+                                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -428,6 +473,7 @@ header.topbar,
                         Nama program Studi <span class="text-[#E11D48]">*</span>
                     </label>
                     <input id="editNamaProdi" type="text" required placeholder="Teknik Sipil" class="design-input">
+                    <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">Jenjang berbeda? Cantumkan jenjang di nama dan beri kode lain, contoh: Teknik Sipil (S2) dengan kode SIP2.</p>
                 </div>
 
                 <div>
@@ -487,7 +533,7 @@ header.topbar,
                 </div>
             </div>
 
-            <form id="deleteProdiForm">
+            <form id="deleteProdiForm" novalidate>
                 <input type="hidden" id="deleteProdiIndex">
 
                 <div>
@@ -495,6 +541,7 @@ header.topbar,
                         Alasan penghapusan <span class="text-[#E11D48]">*</span>
                     </label>
                     <textarea id="deleteReasonInput" rows="3" required placeholder="Tuliskan alasan penghapusan..." class="design-input resize-none"></textarea>
+                    <p id="deleteReasonError" class="hidden text-[11px] font-semibold text-[#E11D48] mt-1.5 m-0">Alasan penghapusan wajib diisi, minimal 8 karakter.</p>
                     <p class="text-[10px] text-[#A0AAB8] mt-1.5 font-normal m-0">Contoh: data duplikat, salah input, alumni mengajukan penghapusan.</p>
                 </div>
 
@@ -518,46 +565,147 @@ header.topbar,
 </div>
 
 <script>
+
     window.PRODI_URL = {
-        alumni: "{{ Route::has('alumni.index') ? route('alumni.index') : '#' }}"
+        alumni: "{{ Route::has('alumni.index') ? route('alumni.index') : '#' }}",
+        store: "{{ route('prodi.store') }}",
+        update: "{{ route('prodi.update', ['prodi' => '__ID__']) }}",
+        destroy: "{{ route('prodi.destroy', ['prodi' => '__ID__']) }}"
     };
+    const CSRF_TOKEN = "{{ csrf_token() }}";
 
-    // Popover Lonceng Notifikasi (dari halaman Sampah)
-    const bellNotifBtn = document.getElementById('bellNotifBtn');
-    const bellNotifPopover = document.getElementById('bellNotifPopover');
-    const bellNotifProdiCount = document.getElementById('bellNotifProdiCount');
-
-    if (bellNotifBtn && bellNotifPopover) {
-        bellNotifBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            bellNotifPopover.classList.toggle('hidden');
+    // Kirim data ke server (Laravel). Kalau gagal, lempar pesan kesalahannya.
+    async function kirimProdi(method, url, body) {
+        const res = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': CSRF_TOKEN,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: body ? JSON.stringify(body) : undefined
         });
-        bellNotifPopover.addEventListener('click', (e) => e.stopPropagation());
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) {
+            const pesan = data.errors
+                ? Object.values(data.errors)[0][0]
+                : (data.message || 'Terjadi kesalahan di server.');
+            throw new Error(pesan);
+        }
+        return data;
+    }
 
-        document.addEventListener('click', () => {
-            if (!bellNotifPopover.classList.contains('hidden')) {
-                bellNotifPopover.classList.add('hidden');
+    // Aman dari karakter HTML saat menampilkan teks buatan pengguna
+    function esc(teks) {
+        return String(teks ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    // Tampilkan / bersihkan pesan merah di bawah form
+    function tampilkanError(form, pesan) {
+        let el = form.querySelector('.prodi-form-error');
+        if (!el) {
+            el = document.createElement('p');
+            el.className = 'prodi-form-error text-[11px] font-semibold text-[#E11D48] mt-3 m-0';
+            form.appendChild(el);
+        }
+        el.textContent = pesan || '';
+        el.style.display = pesan ? 'block' : 'none';
+    }
+
+    // =========================================================================
+    // CUSTOM DROPDOWN LOGIC
+    // =========================================================================
+    function setCustomDropdownValue(dropdownKey, value) {
+        const wrapper = document.querySelector(`.custom-dropdown[data-dropdown="${dropdownKey}"]`);
+        if (!wrapper) return;
+
+        const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+        const labelEl = wrapper.querySelector('.custom-dropdown-label');
+        const items = wrapper.querySelectorAll('.custom-dropdown-item');
+
+        if (hiddenInput) hiddenInput.value = value;
+        if (labelEl) labelEl.textContent = value;
+
+        items.forEach(item => {
+            if (item.dataset.value === value) {
+                item.classList.add('is-selected');
+            } else {
+                item.classList.remove('is-selected');
             }
         });
     }
 
-    // Data Program Studi Awal
-    let prodiList = Array.from({ length: 8 }, () => ({
-        code: 'PWS',
-        name: 'Perencanaan Wilayah dan Kota',
-        jenjang: 'S1',
-        subCode: 'SIP',
-        totalAlumni: 4,
-        lulusanTahunIni: 1,
-        kelengkapan: '100%',
-        kaprodi: 'Dr. Ir. Yulianto, M.T'
-    }));
+    function closeAllCustomDropdowns(exceptWrapper = null) {
+        document.querySelectorAll('.custom-dropdown.is-open').forEach(dd => {
+            if (dd !== exceptWrapper) {
+                dd.classList.remove('is-open');
+                const btn = dd.querySelector('.custom-dropdown-btn');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    document.querySelectorAll('.custom-dropdown').forEach(wrapper => {
+        const triggerBtn = wrapper.querySelector('.custom-dropdown-btn');
+        const items = wrapper.querySelectorAll('.custom-dropdown-item');
+        const dropdownKey = wrapper.dataset.dropdown;
+
+        triggerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isCurrentlyOpen = wrapper.classList.contains('is-open');
+            closeAllCustomDropdowns(wrapper);
+
+            if (isCurrentlyOpen) {
+                wrapper.classList.remove('is-open');
+                triggerBtn.setAttribute('aria-expanded', 'false');
+            } else {
+                wrapper.classList.add('is-open');
+                triggerBtn.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        items.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const val = item.dataset.value;
+                setCustomDropdownValue(dropdownKey, val);
+                wrapper.classList.remove('is-open');
+                triggerBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
+    });
+
+    document.addEventListener('click', () => {
+        closeAllCustomDropdowns();
+    });
+
+    // Data Program Studi (dari database)
+    let prodiList = @json($items);
 
     const gridContainer = document.getElementById('prodiGrid');
 
     function renderProdiGrid() {
-        if (bellNotifProdiCount) {
-            bellNotifProdiCount.textContent = `${prodiList.length} program studi aktif terdaftar`;
+
+        // Tampilan kosong kalau belum ada program studi
+        if (prodiList.length === 0) {
+            gridContainer.innerHTML = `
+                <div class="col-span-full min-h-[290px] flex flex-col items-center justify-center text-center p-10" style="background:#FFFFFF; border:1px solid #E8EDF3; border-radius:12px; box-shadow:0 2px 8px rgba(11,40,82,0.03);">
+                    <div class="w-16 h-16 rounded-full bg-[#F4F7FB] flex items-center justify-center text-[#0B2852] mb-4">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"></path>
+                            <path d="M8 7h8M8 11h6"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-[14.5px] font-semibold text-[#000000] m-0">Belum ada program studi</h2>
+                    <p class="text-[11.5px] font-normal text-[#989898] mt-1.5 leading-relaxed max-w-[330px] m-0">
+                        Silahkan tambahkan program studi terlebih dahulu untuk melanjutkan pengelolaan data
+                    </p>
+                </div>`;
+            return;
         }
 
         gridContainer.innerHTML = prodiList.map((item, idx) => `
@@ -566,14 +714,14 @@ header.topbar,
                 <div class="flex items-start justify-between gap-2.5">
                     <div class="flex items-start gap-3">
                         <div class="pws-badge w-10 h-10 flex items-center justify-center font-bold text-[11px] shrink-0">
-                            ${item.code}
+                            ${esc(item.code)}
                         </div>
                         <div class="min-w-0">
                             <h3 class="text-[12.5px] font-bold text-[#0B2852] leading-snug m-0">
-                                ${item.name}
+                                ${esc(item.name)}
                             </h3>
                             <div class="text-[10px] text-[#989898] font-medium mt-0.5">
-                                ${item.jenjang} · ${item.subCode || item.code}
+                                ${esc(item.subCode || item.code)}
                             </div>
                         </div>
                     </div>
@@ -618,8 +766,8 @@ header.topbar,
 
                 <!-- Footer Card -->
                 <div class="flex items-center justify-between pt-3 mt-3 border-t border-[#F1F5F9] text-[9.5px]">
-                    <span class="text-[#989898] truncate pr-2">Kaprodi: ${item.kaprodi || '-'}</span>
-                    <a href="${window.PRODI_URL && window.PRODI_URL.alumni ? window.PRODI_URL.alumni : '#'}" class="font-bold text-[#0B2852] no-underline hover:underline shrink-0">Lihat alumni</a>
+                    <span class="text-[#989898] truncate pr-2">Kaprodi: ${esc(item.kaprodi) || '-'}</span>
+                    <a href="${esc(item.alumniUrl || (window.PRODI_URL && window.PRODI_URL.alumni) || '#')}" class="font-bold text-[#0B2852] no-underline hover:underline shrink-0">Lihat alumni</a>
                 </div>
             </article>
         `).join('');
@@ -636,6 +784,7 @@ header.topbar,
     }
 
     function hideModal(backdropEl) {
+        closeAllCustomDropdowns();
         backdropEl.classList.add('hidden');
         backdropEl.classList.remove('flex');
     }
@@ -651,6 +800,8 @@ header.topbar,
 
     openAddModalBtn.addEventListener('click', () => {
         addProdiForm.reset();
+        setCustomDropdownValue('addJenjang', 'S1');
+        tampilkanError(addProdiForm, '');
         showModal(addProdiBackdrop);
     });
 
@@ -662,7 +813,7 @@ header.topbar,
         if (e.target === addProdiBackdrop) hideModal(addProdiBackdrop);
     });
 
-    addProdiForm.addEventListener('submit', (e) => {
+    addProdiForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const kode = document.getElementById('addKodeProdi').value.trim().toUpperCase();
         const jenjang = document.getElementById('addJenjangProdi').value;
@@ -671,19 +822,19 @@ header.topbar,
 
         if (!kode || !nama) return;
 
-        prodiList.unshift({
-            code: kode,
-            name: nama,
-            jenjang: jenjang,
-            subCode: kode,
-            totalAlumni: 0,
-            lulusanTahunIni: 0,
-            kelengkapan: '100%',
-            kaprodi: kaprodi || 'Dr. Ir. Nama, M.T.'
-        });
-
-        renderProdiGrid();
-        hideModal(addProdiBackdrop);
+        const tombol = addProdiForm.querySelector('button[type="submit"]');
+        tombol.disabled = true;
+        tampilkanError(addProdiForm, '');
+        try {
+            const data = await kirimProdi('POST', window.PRODI_URL.store, { kode, jenjang, nama, kaprodi });
+            prodiList = data.items;
+            renderProdiGrid();
+            hideModal(addProdiBackdrop);
+        } catch (err) {
+            tampilkanError(addProdiForm, err.message);
+        } finally {
+            tombol.disabled = false;
+        }
     });
 
     // =========================================================================
@@ -700,10 +851,11 @@ header.topbar,
 
         document.getElementById('editProdiIndex').value = index;
         document.getElementById('editKodeProdi').value = item.code;
-        document.getElementById('editJenjangProdi').value = item.jenjang;
+        setCustomDropdownValue('editJenjang', item.jenjang || 'S1');
         document.getElementById('editNamaProdi').value = item.name;
-        document.getElementById('editKaprodi').value = item.kaprodi;
+        document.getElementById('editKaprodi').value = item.kaprodi || '';
 
+        tampilkanError(editProdiForm, '');
         showModal(editProdiBackdrop);
     };
 
@@ -715,7 +867,7 @@ header.topbar,
         if (e.target === editProdiBackdrop) hideModal(editProdiBackdrop);
     });
 
-    editProdiForm.addEventListener('submit', (e) => {
+    editProdiForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const idx = parseInt(document.getElementById('editProdiIndex').value, 10);
         const kode = document.getElementById('editKodeProdi').value.trim().toUpperCase();
@@ -725,17 +877,20 @@ header.topbar,
 
         if (isNaN(idx) || !prodiList[idx]) return;
 
-        prodiList[idx] = {
-            ...prodiList[idx],
-            code: kode,
-            jenjang: jenjang,
-            subCode: kode,
-            name: nama,
-            kaprodi: kaprodi
-        };
-
-        renderProdiGrid();
-        hideModal(editProdiBackdrop);
+        const tombol = editProdiForm.querySelector('button[type="submit"]');
+        tombol.disabled = true;
+        tampilkanError(editProdiForm, '');
+        try {
+            const url = window.PRODI_URL.update.replace('__ID__', prodiList[idx].id);
+            const data = await kirimProdi('PUT', url, { kode, jenjang, nama, kaprodi });
+            prodiList = data.items;
+            renderProdiGrid();
+            hideModal(editProdiBackdrop);
+        } catch (err) {
+            tampilkanError(editProdiForm, err.message);
+        } finally {
+            tombol.disabled = false;
+        }
     });
 
     // =========================================================================
@@ -753,6 +908,7 @@ header.topbar,
         document.getElementById('deleteProdiIndex').value = index;
         document.getElementById('deleteProdiSubName').textContent = item.name;
         document.getElementById('deleteReasonInput').value = '';
+        tampilkanErrorAlasan(false);
 
         showModal(deleteProdiBackdrop);
     };
@@ -765,18 +921,48 @@ header.topbar,
         if (e.target === deleteProdiBackdrop) hideModal(deleteProdiBackdrop);
     });
 
-    deleteProdiForm.addEventListener('submit', (e) => {
+    // Alasan penghapusan: minimal 8 karakter
+    const MIN_ALASAN = 8;
+    const deleteReasonInput = document.getElementById('deleteReasonInput');
+    const deleteReasonError = document.getElementById('deleteReasonError');
+
+    function tampilkanErrorAlasan(tampil) {
+        deleteReasonError.classList.toggle('hidden', !tampil);
+        deleteReasonInput.style.borderColor = tampil ? '#E11D48' : '';
+    }
+
+    // Pesan merah hilang begitu alasan sudah cukup panjang
+    deleteReasonInput.addEventListener('input', () => {
+        if (deleteReasonInput.value.trim().length >= MIN_ALASAN) tampilkanErrorAlasan(false);
+    });
+
+    deleteProdiForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const idx = parseInt(document.getElementById('deleteProdiIndex').value, 10);
-        const reason = document.getElementById('deleteReasonInput').value.trim();
+        const reason = deleteReasonInput.value.trim();
 
-        if (!reason) return;
-
-        if (!isNaN(idx) && prodiList[idx]) {
-            prodiList.splice(idx, 1);
-            renderProdiGrid();
+        if (reason.length < MIN_ALASAN) {
+            tampilkanErrorAlasan(true);
+            return;
         }
-        hideModal(deleteProdiBackdrop);
+        tampilkanErrorAlasan(false);
+
+        if (isNaN(idx) || !prodiList[idx]) return;
+
+        const tombol = document.getElementById('confirmDeleteBtn');
+        tombol.disabled = true;
+        tampilkanError(deleteProdiForm, '');
+        try {
+            const url = window.PRODI_URL.destroy.replace('__ID__', prodiList[idx].id);
+            const data = await kirimProdi('DELETE', url, { alasan: reason });
+            prodiList = data.items;
+            renderProdiGrid();
+            hideModal(deleteProdiBackdrop);
+        } catch (err) {
+            tampilkanError(deleteProdiForm, err.message);
+        } finally {
+            tombol.disabled = false;
+        }
     });
 </script>
 @endsection

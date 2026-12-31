@@ -1,32 +1,26 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Alumni Fakultas Teknik UNDIP</title>
-    <!-- Google Font Alexandria -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+@extends('layouts.app')
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <!-- Library Export Nyata: jsPDF + AutoTable, xlsx-js-style, dan docx -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+@section('title', 'Dashboard Alumni | SIGMA Alumni')
+@section('breadcrumb', 'Dashboard')
+@section('judul', 'Dashboard')
+@section('subjudul', 'Ringkasan data alumni Fakultas Teknik')
 
+@section('page-actions')
+    <button id="openReportModalBtn" type="button" onclick="document.getElementById('reportModalBackdrop').classList.remove('hidden'); document.getElementById('reportModalBackdrop').classList.add('flex');" class="btn-laporan rounded-full px-5 py-2 text-[11.5px] font-semibold text-[#0B2852] flex items-center gap-2 cursor-pointer">
+        <svg class="w-3.5 h-3.5 fill-[#DFB33D]" viewBox="0 0 24 24">
+            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+        </svg>
+        <span>Laporan</span>
+    </button>
+@endsection
+
+@push('styles')
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Alexandria', 'sans-serif'],
+                        sans: ['Alexandria', 'sans-serif']
                     },
                     colors: {
                         undip: {
@@ -35,44 +29,21 @@
                             light: '#DCE8F8',
                             gold: '#FFE18E',
                             goldText: '#F5CA5C',
-                            breadcrumb: '#DFB848',
+                            breadcrumb: '#DFB848'
                         }
                     }
                 }
             }
         }
     </script>
-    <style>
+    <script src="https://cdn.tailwindcss.com"></script>
+@endpush
+
+@section('page-css')
+
         *, *::before, *::after {
             font-family: 'Alexandria', sans-serif;
             box-sizing: border-box;
-        }
-        body {
-            background-color: #FFFFFF;
-            color: #0B2852;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Sidebar memakai partials/sidebar.blade.php dan public/css/layout.css */
-.sidebar { position: fixed; top: 0; left: 0; z-index: 40; }
-.sidebar, .sidebar * { font-family: "Montserrat", system-ui, sans-serif; }
-.sb-item svg { width: 1rem !important; height: 1rem !important; }
-        .main-content {
-            margin-left: 245px;
-            min-height: 100vh;
-            background: #FFFFFF;
-            position: relative;
-        }
-        .ambient-glow {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 500px;
-            height: 200px;
-            background: radial-gradient(ellipse at 95% 0%, rgba(23, 71, 127, 0.35) 0%, rgba(246, 206, 98, 0.45) 45%, rgba(255, 255, 255, 0) 78%);
-            pointer-events: none;
-            z-index: 1;
         }
         .dashboard-main-title {
             position: relative;
@@ -273,127 +244,15 @@
             background-position: right 14px center;
         }
 
-        /* ===== Sidebar Dashboard = sidebar bersama (sama persis dengan layout.css) ===== */
-aside.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 40;
-    width: 245px;
-    min-width: 245px;
-    max-width: 245px;
-    display: flex;
-    flex-direction: column;
-    padding: 1.5rem 0.9rem 0.9rem;
-    overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    color: #fff;
-    background: linear-gradient(180deg, #082250 0%, #0f3470 55%, #1a4687 100%);
-}
-aside.sidebar::-webkit-scrollbar { display: none; }
-aside.sidebar, aside.sidebar * { font-family: "Montserrat", system-ui, sans-serif; }
 
-aside.sidebar .sb-logo { text-align: center; margin-bottom: 1.2rem; }
-aside.sidebar .sb-logo .lambang { display: block; height: 84px; width: auto; margin: 0 auto 0.6rem; }
-aside.sidebar .sb-logo .tulisan { display: block; width: 128px; height: auto; margin: 0 auto; }
-aside.sidebar .sb-nav { flex: 1; }
+@endsection
+@section('content')
+@php
 
-aside.sidebar .sb-judul {
-    margin: 1.1rem 0 0.35rem 0.6rem;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.85);
-}
-aside.sidebar .sb-item {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.5rem 0.6rem;
-    margin-bottom: 0.1rem;
-    border-radius: 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.62);
-    text-decoration: none;
-}
-aside.sidebar .sb-item svg { width: 1rem !important; height: 1rem !important; flex: 0 0 1rem; fill: currentColor; }
-aside.sidebar .sb-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-aside.sidebar .sb-item.aktif { background: #0a2150; color: #f5c93c; }
+        $totalAlumniCount = $totalAlumni ?? \Illuminate\Support\Facades\DB::table('alumni')->count();
+        $lulusan2007Count = $lulusan2007 ?? \Illuminate\Support\Facades\DB::table('alumni')->where('tahun_lulus', 2007)->count();
 
-aside.sidebar .sb-badge {
-    margin-left: auto;
-    min-width: 1.15rem;
-    height: 1.15rem;
-    padding: 0 0.3rem;
-    display: grid;
-    place-items: center;
-    border-radius: 999px;
-    background: #fff;
-    color: #0b2454;
-    font-size: 0.62rem;
-    font-weight: 800;
-}
-
-aside.sidebar .sb-user {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1rem;
-    padding: 0.55rem 0.65rem;
-    border-radius: 12px;
-    background: #fff;
-    color: #0b2454;
-}
-aside.sidebar .sb-user .avatar {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    overflow: hidden;
-    background: #0b2454;
-    color: #fff;
-    font-size: 0.65rem;
-    font-weight: 700;
-}
-aside.sidebar .sb-user .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-aside.sidebar .sb-user strong {
-    display: block;
-    overflow: visible;
-    white-space: normal;
-    text-overflow: clip;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-aside.sidebar .sb-user span { font-size: 0.62rem; color: #6b7280; }
-
-aside.sidebar .sb-foot {
-    margin: 0.6rem 0 0;
-    text-align: center;
-    font-size: 0.55rem;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.4);
-}
-
-/* Tailwind membuat line-height jadi 1.5 dan itu melebarkan jarak sidebar.
-   Kembalikan ke bawaan supaya sama persis dengan halaman lain. */
-aside.sidebar,
-aside.sidebar * {
-    line-height: normal;
-}
-    </style>
-</head>
-<body class="antialiased">
-    @php
-        $totalAlumniCount = $totalAlumni ?? \Illuminate\Support\Facades\DB::table('alumnis')->count();
-        $lulusan2007Count = $lulusan2007 ?? \Illuminate\Support\Facades\DB::table('alumnis')->where('tahun_lulus', 2007)->count();
-
-        $prodiRows = ($perProdi ?? \Illuminate\Support\Facades\DB::table('alumnis')
+        $prodiRows = ($perProdi ?? \Illuminate\Support\Facades\DB::table('alumni')
             ->select('program_studi', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
             ->groupBy('program_studi')
             ->orderByDesc('total')
@@ -421,7 +280,7 @@ aside.sidebar * {
 
         $prodiCount = $prodiRows->count();
 
-        $belumLengkapCount = \Illuminate\Support\Facades\DB::table('alumnis')
+        $belumLengkapCount = \Illuminate\Support\Facades\DB::table('alumni')
             ->where(function ($q) {
                 $q->whereNull('tahun_lulus')
                     ->orWhereNull('program_studi')
@@ -431,12 +290,12 @@ aside.sidebar * {
                     ->orWhereIn('pulau', ['Tidak Diketahui', 'Lainnya']);
             })->count();
 
-        $menungguVerifikasiCount = \Illuminate\Support\Facades\DB::table('alumnis')
+        $menungguVerifikasiCount = \Illuminate\Support\Facades\DB::table('alumni')
             ->where('is_verified', 0)
             ->count();
 
         $pulauOrder = ['Jawa', 'Sumatera', 'Kalimantan', 'Sulawesi', 'Papua', 'Tidak Diketahui'];
-        $rawPulau = \Illuminate\Support\Facades\DB::table('alumnis')
+        $rawPulau = \Illuminate\Support\Facades\DB::table('alumni')
             ->select(
                 \Illuminate\Support\Facades\DB::raw("CASE WHEN pulau IS NULL OR pulau = '' OR pulau = 'Lainnya' THEN 'Tidak Diketahui' ELSE pulau END as kategori_pulau"),
                 \Illuminate\Support\Facades\DB::raw('count(*) as total')
@@ -454,7 +313,7 @@ aside.sidebar * {
             ];
         })->values();
 
-        $tahunRows = ($perTahun ?? \Illuminate\Support\Facades\DB::table('alumnis')
+        $tahunRows = ($perTahun ?? \Illuminate\Support\Facades\DB::table('alumni')
             ->whereNotNull('tahun_lulus')
             ->select('tahun_lulus', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
             ->groupBy('tahun_lulus')
@@ -489,12 +348,12 @@ aside.sidebar * {
             ];
         };
 
-        $latestRows = ($alumniTerbaru ?? \Illuminate\Support\Facades\DB::table('alumnis')
+        $latestRows = ($alumniTerbaru ?? \Illuminate\Support\Facades\DB::table('alumni')
             ->latest('id')
             ->limit(10)
             ->get())->map($formatAlumniRow)->values();
 
-        $allAlumniReportRows = \Illuminate\Support\Facades\DB::table('alumnis')
+        $allAlumniReportRows = \Illuminate\Support\Facades\DB::table('alumni')
             ->orderByDesc('tahun_lulus')
             ->orderBy('nama')
             ->get()
@@ -505,78 +364,15 @@ aside.sidebar * {
 
                 $alumniHref = match (true) {
                     \Illuminate\Support\Facades\Route::has('alumni.index') => route('alumni.index'),
-                    \Illuminate\Support\Facades\Route::has('alumnis.index') => route('alumnis.index'),
                     \Illuminate\Support\Facades\Route::has('data-alumni.index') => route('data-alumni.index'),
                     default => '#',
                 };
                 $profilHref = \Illuminate\Support\Facades\Route::has('profil') ? route('profil') : '#';
             @endphp
 
-    @include('partials.sidebar')
-
-    <!-- MAIN CONTENT WORKSPACE -->
-    <main class="main-content px-9 py-6">
-        <div class="ambient-glow"></div>
-
-        <!-- HEADER SECTION -->
-        <div class="relative z-20 flex items-end justify-between gap-4 mb-5">
-            <div>
-                <div class="text-[11.5px] font-normal text-[#989898] mb-1.5">
-                    Fakultas Teknik &nbsp;&gt;&nbsp; <span class="text-[#DFB848] font-semibold">Dashboard</span>
-                </div>
-                <h1 class="dashboard-main-title" data-text="Dashboard">Dashboard</h1>
-                <p class="text-[12.5px] text-[#989898] mt-1 font-normal">Ringkasan data alumni Fakultas Teknik</p>
-            </div>
-
-            <div class="flex flex-col items-end justify-between gap-4 relative">
-                <div class="flex items-center gap-3.5 relative">
-                    <button id="bellNotifBtn" type="button" class="relative p-1 hover:opacity-85 transition cursor-pointer" aria-label="Notifikasi">
-                        <svg class="w-[21px] h-[22px]" viewBox="0 0 24 25" fill="none">
-                            <defs>
-                                <linearGradient id="bellGrad" x1="0" y1="0" x2="0" y2="25" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#092246"/>
-                                    <stop offset="100%" stop-color="#17477F"/>
-                                </linearGradient>
-                                <mask id="bellCutoutMask">
-                                    <rect width="24" height="25" fill="white"/>
-                                    <circle cx="18.6" cy="5.6" r="5.3" fill="black"/>
-                                </mask>
-                            </defs>
-                            <g mask="url(#bellCutoutMask)" fill="url(#bellGrad)">
-                                <path d="M12 2.2C7.3 2.2 4.2 5.4 4.2 10.1V13.8L2.2 17.5C1.7 18.4 2.3 19.5 3.4 19.5H20.6C21.7 19.5 22.3 18.4 21.8 17.5L19.8 13.8V10.1C19.8 5.4 16.7 2.2 12 2.2Z"/>
-                                <path d="M8.7 20.8C9.2 22.4 10.5 23.5 12 23.5C13.5 23.5 14.8 22.4 15.3 20.8H8.7Z"/>
-                            </g>
-                            <circle cx="18.6" cy="5.6" r="3.1" fill="url(#bellGrad)"/>
-                        </svg>
-                    </button>
-
-                    <div id="bellNotifPopover" class="bell-notif-popover hidden absolute top-[44px] right-[44px] w-[262px] px-5 py-4 z-30 select-none">
-                        <div class="text-[13px] font-bold text-[#0B2852] leading-tight">Notifikasi</div>
-                        <div class="text-[11.5px] text-[#8E96A4] mt-1 font-normal">{{ number_format($totalAlumniCount, 0, ',', '.') }} data alumni aktif di database</div>
-                    </div>
-
-                   <a href="{{ $profilHref }}" title="Profil Akun" aria-label="Profil Akun" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-b from-[#09244B] to-[#16457C] text-white font-semibold text-xs shadow-sm flex items-center justify-center hover:opacity-90 transition cursor-pointer">
-                        @if ($pengguna->foto)
-                            <img src="{{ asset('storage/' . $pengguna->foto) }}" alt="Foto {{ $pengguna->name }}" class="w-full h-full object-cover">
-                        @else
-                            {{ $pengguna->initials() }}
-                        @endif
-                    </a>
-                </div>
-
-                <div class="flex items-center">
-                    <button id="openReportModalBtn" type="button" class="btn-laporan rounded-full px-5 py-2 text-[11.5px] font-semibold text-[#0B2852] flex items-center gap-2 cursor-pointer">
-                        <svg class="w-3.5 h-3.5 fill-[#DFB848]" viewBox="0 0 24 24">
-                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-                        </svg>
-                        <span>Laporan</span>
-                    </button>
-                </div>
-            </div>
-        </div>
 
         <!-- 5 KPI STATS CARDS -->
-        <section class="relative z-10 grid grid-cols-5 gap-5 mb-7">
+        <section class="relative z-10 grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5 mb-7">
             <div class="kpi-card-grad px-5 py-4 text-white">
                 <div class="text-[9px] font-semibold tracking-wider text-white/85 uppercase">TOTAL ALUMNI</div>
                 <div class="kpi-number-grad my-2">{{ number_format($totalAlumniCount, 0, ',', '.') }}</div>
@@ -605,8 +401,8 @@ aside.sidebar * {
         </section>
 
         <!-- MIDDLE SECTION 1: BAR CHART & PULAU ASAL ALUMNI -->
-        <section class="relative z-10 grid grid-cols-12 gap-6 mb-7">
-            <div class="col-span-8 white-panel p-7 flex flex-col justify-between">
+        <section class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mb-7">
+            <div class="lg:col-span-8 white-panel p-4 sm:p-5 lg:p-7 flex flex-col justify-between min-w-0">
                 <div>
                     <h2 class="text-[15px] font-bold text-[#0B2852]">Jumlah alumni per program studi</h2>
                     <p class="text-[11.5px] text-[#989898] mt-0.5">Angka bertambah otomatis setiap ada data alumni baru yang masuk</p>
@@ -616,7 +412,7 @@ aside.sidebar * {
                 </div>
             </div>
 
-            <div class="col-span-4 white-panel p-7 flex flex-col justify-between">
+            <div class="lg:col-span-4 white-panel p-4 sm:p-5 lg:p-7 flex flex-col justify-between min-w-0">
                 <div>
                     <h2 class="text-[15px] font-bold text-[#0B2852]">Pulau asal alumni</h2>
                     <p class="text-[11.5px] text-[#989898] mt-0.5">Sebaran domisili alumni di 5 pulau</p>
@@ -659,7 +455,7 @@ aside.sidebar * {
 
         <!-- MIDDLE SECTION 2: LINE CHART & NOTIFICATIONS -->
         <section class="relative z-10 grid grid-cols-1 lg:grid-cols-[1.95fr_1fr] gap-6 mb-7 items-stretch">
-            <div class="white-panel p-7 flex flex-col justify-between">
+            <div class="white-panel p-4 sm:p-5 lg:p-7 flex flex-col justify-between min-w-0">
                 <div>
                     <h2 class="text-[15.5px] font-bold text-[#0B2852]">Jumlah lulusan per tahun</h2>
                     <p class="text-[11.5px] text-[#989898] mt-1">Data jumlah lulusan berdasarkan tahun kelulusan</p>
@@ -669,7 +465,7 @@ aside.sidebar * {
                 </div>
             </div>
 
-            <div class="white-panel p-7 flex flex-col justify-between">
+            <div class="white-panel p-4 sm:p-5 lg:p-7 flex flex-col justify-between min-w-0">
                 <div class="flex items-start justify-between">
                     <div>
                         <h2 class="text-[15.5px] font-bold text-[#0B2852]">Notifikasi terbaru</h2>
@@ -683,7 +479,7 @@ aside.sidebar * {
 
         <!-- BOTTOM TABLE PANEL -->
         <section class="relative z-10 table-panel-grad pt-6 pb-5 text-white mb-6 overflow-hidden">
-            <div class="px-7 mb-4">
+            <div class="px-4 sm:px-7 mb-4">
                 <h2 class="text-[15.5px] font-bold table-title-grad leading-tight">10 data alumni terbaru</h2>
                 <div class="mt-0.5">
                     <p class="text-[11px] font-medium table-gold-grad">Menampilkan penginput dan waktu data dimasukkan</p>
@@ -716,7 +512,7 @@ aside.sidebar * {
                 </table>
             </div>
 
-            <div class="px-7 pt-3.5 border-t border-[#93C5FD]/25">
+            <div class="px-4 sm:px-7 pt-3.5 border-t border-[#93C5FD]/25">
                 <a href="{{ $alumniHref }}" class="inline-flex items-center gap-1.5 text-[11px] font-medium table-gold-grad hover:underline transition">
                     <span>Lihat semua data alumni</span>
                 </a>
@@ -847,6 +643,16 @@ aside.sidebar * {
         </div>
     </div>
 
+    @endsection
+
+    @section('scripts')
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+
     <script>
         const formatAngkaId = (val) => {
             if (typeof val === 'number' && Number.isFinite(val)) {
@@ -873,23 +679,24 @@ aside.sidebar * {
             semuaAlumni: @json($allAlumniReportRows)
         };
 
+        // NOTIFIKASI DASHBOARD
         const bellNotifBtn = document.getElementById('bellNotifBtn');
         const bellNotifPopover = document.getElementById('bellNotifPopover');
 
-        bellNotifBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            bellNotifPopover.classList.toggle('hidden');
-        });
+        if (bellNotifBtn && bellNotifPopover) {
+            bellNotifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                bellNotifPopover.classList.toggle('hidden');
+            });
 
-        bellNotifPopover.addEventListener('click', (e) => {
-            e.stopPropagation();
-        });
+            bellNotifPopover.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
 
-        document.addEventListener('click', () => {
-            if (!bellNotifPopover.classList.contains('hidden')) {
+            document.addEventListener('click', () => {
                 bellNotifPopover.classList.add('hidden');
-            }
-        });
+            });
+        }
 
         const alumniTableBody = document.getElementById('alumniTableBody');
         alumniTableBody.innerHTML = dashboardSummaryData.alumniTerbaru.slice(0, 10).map((row) => {
@@ -2077,5 +1884,4 @@ aside.sidebar * {
             }
         });
     </script>
-</body>
-</html>
+@endsection

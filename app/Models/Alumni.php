@@ -9,7 +9,7 @@ class Alumni extends Model
 {
     use HasFactory;
 
-    protected $table = 'alumni';
+    protected $table = 'alumnis';
 
     protected $guarded = ['id'];
 }
