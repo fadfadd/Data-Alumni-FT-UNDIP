@@ -81,6 +81,19 @@ class ProfilController extends Controller
         return back()->with('status_foto', 'Foto profil berhasil diubah.');
     }
 
+    // Menghapus foto profil
+    public function hapusFoto(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->foto) {
+            Storage::disk('public')->delete($user->foto);
+            $user->forceFill(['foto' => null])->save();
+        }
+
+        return back()->with('status_foto', 'Foto profil berhasil dihapus.');
+    }
+
     // Mengubah password pengguna
     public function updatePassword(
         Request $request,

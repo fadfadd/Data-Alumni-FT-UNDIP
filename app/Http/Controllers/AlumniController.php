@@ -17,7 +17,7 @@ class AlumniController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('nim', 'like', "%{$search}%");
+                    ->orWhere('nim', 'like', "%{$search}%");
             });
         }
 
@@ -26,17 +26,12 @@ class AlumniController extends Controller
             $query->where('program_studi', $request->program_studi);
         }
 
-        // Filter angkatan
-        if ($request->filled('angkatan')) {
-            $query->where('angkatan', $request->angkatan);
-        }
-
         // Filter tahun lulus
         if ($request->filled('tahun_lulus')) {
             $query->where('tahun_lulus', $request->tahun_lulus);
         }
 
-        // Filter tanggal input dari - sampai
+        // Filter tanggal input
         if ($request->filled('input_dari')) {
             $query->whereDate('created_at', '>=', $request->input_dari);
         }
@@ -45,21 +40,22 @@ class AlumniController extends Controller
             $query->whereDate('created_at', '<=', $request->input_sampai);
         }
 
+        // Daftar alumni
         $alumnis = $query
             ->orderBy('nama', 'asc')
             ->paginate(8)
             ->withQueryString();
 
+        // Daftar program studi
         $programStudis = Alumni::select('program_studi')
             ->distinct()
             ->orderBy('program_studi')
             ->pluck('program_studi');
 
-        $angkatans = Alumni::select('angkatan')
-            ->distinct()
-            ->orderByDesc('angkatan')
-            ->pluck('angkatan');
+        // Kolom angkatan tidak tersedia di database
+        $angkatans = [];
 
+        // Daftar tahun kelulusan
         $tahunLulusList = Alumni::whereNotNull('tahun_lulus')
             ->select('tahun_lulus')
             ->distinct()
@@ -77,16 +73,24 @@ class AlumniController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nim' => 'required|string|max:30|unique:alumni,nim', // Diubah dari 'alumnis' ke 'alumni'
+            'nim' => 'required|string|max:30|unique:alumnis,nim',
             'nama' => 'required|string|max:255',
             'program_studi' => 'required|string|max:255',
-            'angkatan' => 'required|integer',
-            'tahun_masuk' => 'nullable|integer',
-            'tahun_lulus' => 'nullable|integer',
-            'email' => 'nullable|email|max:255',
-            'no_telepon' => 'nullable|string|max:25',
+            'tanggal_lulus' => 'nullable|date',
+            'tahun_lulus' => 'nullable|integer|min:1901|max:2155',
+            'jenis_kelamin' => 'nullable|string|max:20',
+            'tempat_lahir' => 'nullable|string|max:255',
+            'tanggal_lahir' => 'nullable|date',
             'alamat' => 'nullable|string',
+            'kota' => 'nullable|string|max:255',
+            'pulau' => 'nullable|string|max:255',
+            'no_telp' => 'nullable|string|max:255',
+            'judul_ta' => 'nullable|string',
         ]);
+
+        $validated['metode_input'] = 'Manual';
+        $validated['is_verified'] = false;
+        $validated['diinput_oleh'] = auth()->user()->name ?? 'Admin';
 
         Alumni::create($validated);
 
@@ -108,15 +112,19 @@ class AlumniController extends Controller
     public function update(Request $request, Alumni $alumni)
     {
         $validated = $request->validate([
-            'nim' => 'required|string|max:30|unique:alumni,nim,' . $alumni->id, // Diubah ke 'alumni' dengan pengecualian ID saat update
+            'nim' => 'required|string|max:30|unique:alumnis,nim,' . $alumni->id,
             'nama' => 'required|string|max:255',
             'program_studi' => 'required|string|max:255',
-            'angkatan' => 'required|integer',
-            'tahun_masuk' => 'nullable|integer',
-            'tahun_lulus' => 'nullable|integer',
-            'email' => 'nullable|email|max:255',
-            'no_telepon' => 'nullable|string|max:25',
+            'tanggal_lulus' => 'nullable|date',
+            'tahun_lulus' => 'nullable|integer|min:1901|max:2155',
+            'jenis_kelamin' => 'nullable|string|max:20',
+            'tempat_lahir' => 'nullable|string|max:255',
+            'tanggal_lahir' => 'nullable|date',
             'alamat' => 'nullable|string',
+            'kota' => 'nullable|string|max:255',
+            'pulau' => 'nullable|string|max:255',
+            'no_telp' => 'nullable|string|max:255',
+            'judul_ta' => 'nullable|string',
         ]);
 
         $alumni->update($validated);

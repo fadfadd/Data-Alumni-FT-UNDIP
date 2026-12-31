@@ -63,7 +63,11 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        return $this->isSuperAdmin() ? 'Super Admin' : 'Staf';
+        return match ($this->role) {
+            self::ROLE_SUPER_ADMIN => 'Super Admin',
+            self::ROLE_ADMIN => 'Admin Universitas',
+            default => 'Pengguna',
+        };
     }
 
     public function initials(): string

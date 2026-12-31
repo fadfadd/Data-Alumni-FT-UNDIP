@@ -1,8 +1,8 @@
 :root {
     --tinggi-input: 2.15rem;
     --radius-input: 14px;
-    --geser-judul: -38px;
-    --geser-kartu: -32px;
+    --geser-judul: -12px;
+    --geser-kartu: 0px;
     --navy: #0b2454;
     --navy-gelap: #061a40;
     --emas: #e6b832;
@@ -10,7 +10,9 @@
     --teks: #1f2937;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 html,
 body {
@@ -31,7 +33,12 @@ body {
     font-family: "Montserrat", system-ui, sans-serif;
     color: var(--teks);
     background:
-        linear-gradient(180deg, rgba(4, 18, 78, 0.95) 0%, rgba(28, 48, 110, 0.7) 50%, rgba(45, 62, 112, 0.55) 100%),
+        linear-gradient(
+            180deg,
+            rgba(4, 18, 78, 0.95) 0%,
+            rgba(28, 48, 110, 0.7) 50%,
+            rgba(45, 62, 112, 0.55) 100%
+        ),
         url("../images/bg_undip.jpeg") center / cover no-repeat;
 }
 
@@ -67,7 +74,8 @@ body {
     text-transform: uppercase;
     text-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
     -webkit-text-stroke: 0;
-
+    transform: translateY(var(--geser-judul));
+}
 
 .login-card {
     width: 100%;
@@ -94,16 +102,11 @@ body {
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke: 0;
     text-shadow: none;
-    filter:
-        drop-shadow( 2px  0   0 #fff)
-        drop-shadow(-2px  0   0 #fff)
-        drop-shadow( 0    2px 0 #fff)
-        drop-shadow( 0   -2px 0 #fff)
-        drop-shadow( 1px  1px 0 #fff)
-        drop-shadow(-1px  1px 0 #fff)
-        drop-shadow( 1px -1px 0 #fff)
-        drop-shadow(-1px -1px 0 #fff)
-        drop-shadow( 0    3px 4px rgba(5, 19, 48, 0.25));
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+        drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+        drop-shadow(1px 1px 0 #fff) drop-shadow(-1px 1px 0 #fff)
+        drop-shadow(1px -1px 0 #fff) drop-shadow(-1px -1px 0 #fff)
+        drop-shadow(0 3px 4px rgba(5, 19, 48, 0.25));
 }
 
 label {
@@ -116,7 +119,10 @@ label {
     color: var(--emas);
 }
 
-.icon { width: 1rem; height: 1rem; }
+.icon {
+    width: 1rem;
+    height: 1rem;
+}
 
 input {
     width: 100%;
@@ -131,8 +137,15 @@ input {
     color: var(--teks);
 }
 /* Sesuai desain. Kontrasnya rendah, ganti ke #888 kalau mau lebih terbaca. */
-input::placeholder { color: #fff; font-weight: 600; opacity: 1; }
-input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
+input::placeholder {
+    color: #fff;
+    font-weight: 600;
+    opacity: 1;
+}
+input:focus {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
 
 .forgot {
     display: inline-block;
@@ -142,7 +155,9 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
     color: var(--emas);
     text-decoration: none;
 }
-.forgot:hover { text-decoration: underline; }
+.forgot:hover {
+    text-decoration: underline;
+}
 
 /* Gradasi tombol atas-ke-bawah */
 .btn-login {
@@ -160,7 +175,12 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
     box-shadow: 0 4px 10px rgba(6, 22, 54, 0.28);
 }
 .btn-login:hover {
-    background: linear-gradient(180deg, #123875 0%, var(--navy-gelap) 55%, #040f26 100%);
+    background: linear-gradient(
+        180deg,
+        #123875 0%,
+        var(--navy-gelap) 55%,
+        #040f26 100%
+    );
 }
 
 .alert {
@@ -170,8 +190,14 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
     font-size: 0.72rem;
     line-height: 1.35;
 }
-.alert-error { background: #fde8e8; color: #9b1c1c; }
-.alert-info { background: #e0ecff; color: #1e40af; }
+.alert-error {
+    background: #fde8e8;
+    color: #9b1c1c;
+}
+.alert-info {
+    background: #e0ecff;
+    color: #1e40af;
+}
 
 .auth-switch {
     margin: 0.85rem 0 0;
@@ -179,7 +205,10 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
     font-weight: 600;
     color: var(--emas);
 }
-.auth-switch a { color: var(--emas); text-decoration: underline; }
+.auth-switch a {
+    color: var(--emas);
+    text-decoration: underline;
+}
 
 .field-error {
     margin: 0.3rem 0 0 0.85rem;
@@ -189,8 +218,12 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
 }
 
 /* Ikon mata di kolom password */
-.pw-wrap { position: relative; }
-.pw-wrap input { padding-right: 2.6rem; }
+.pw-wrap {
+    position: relative;
+}
+.pw-wrap input {
+    padding-right: 2.6rem;
+}
 .pw-toggle {
     position: absolute;
     top: 50%;
@@ -207,18 +240,44 @@ input:focus { outline: 2px solid var(--navy); outline-offset: 2px; }
     color: #6b7280;
     cursor: pointer;
 }
-.pw-toggle svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
-.pw-toggle .mata-coret { display: none; }
-.pw-toggle.tampil .mata-buka { display: none; }
-.pw-toggle.tampil .mata-coret { display: block; }
+.pw-toggle svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: currentColor;
+}
+.pw-toggle .mata-coret {
+    display: none;
+}
+.pw-toggle.tampil .mata-buka {
+    display: none;
+}
+.pw-toggle.tampil .mata-coret {
+    display: block;
+}
 
 @media (max-width: 480px) {
-    .login-card { padding: 1.1rem 1.35rem 1.5rem; }
-    .login-logo { padding: 0.9rem 1.1rem; }
-    .login-logo img { height: 50px; }
-    .login-heading { font-size: 1rem; }
+    .login-card {
+        padding: 1.1rem 1.35rem 1.5rem;
+    }
+    .login-logo {
+        padding: 0.9rem 1.1rem;
+    }
+    .login-logo img {
+        height: 50px;
+    }
+    .login-heading {
+        font-size: 1rem;
+    }
 }
 
 /* Halaman lupa & reset password */
-.login-title.kecil { font-size: 1.5rem; }
-.login-petunjuk { margin: 0 0 0.35rem; font-size: 0.72rem; line-height: 1.45; color: #6b7280; text-align: center; }
+.login-title.kecil {
+    font-size: 1.5rem;
+}
+.login-petunjuk {
+    margin: 0 0 0.35rem;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #6b7280;
+    text-align: center;
+}

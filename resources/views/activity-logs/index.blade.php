@@ -5,11 +5,9 @@
 
 @section('breadcrumb', 'Riwayat Aktivitas')
 
-@section('judul')
-    <span class="activity-title-row">
-        Riwayat Aktivitas
-        <span class="locked-badge">🔒 Terkunci</span>
-    </span>
+@section('judul', 'Riwayat Aktivitas')
+@section('judul-badge')
+    <span class="locked-badge">🔒 Terkunci</span>
 @endsection
 
 @section('subjudul', 'Catatan setiap tindakan pada aplikasi. Catatan ini tidak dapat diubah atau dihapus siapa pun.')
@@ -148,8 +146,8 @@
 
     .activity-table {
         width: 100%;
-        min-width: 0;
-        table-layout: fixed;
+        min-width: 850px;
+        table-layout: auto;
         border-collapse: collapse;
     }
 

@@ -11,6 +11,9 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ProgramStudiController;
+use App\Http\Controllers\SampahController;
+use App\Http\Controllers\NotificationController;
 
 // Halaman utama
 Route::redirect('/', '/login');
@@ -61,6 +64,13 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 
+    // NOTIFIKASI
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
     // Dashboard
     Route::get('/dashboard', function () {
 
@@ -99,7 +109,7 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     })->name('dashboard');
 
     // ==================================================
-    // CRUD ALUMNI - PEKERJAAN MELODY
+    // CRUD ALUMNI
     // ==================================================
 
     Route::resource('alumni', AlumniController::class)
@@ -141,11 +151,14 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     Route::put('/profil/foto', [ProfilController::class, 'updateFoto'])
         ->name('profil.foto');
 
+    Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto'])
+        ->name('profil.foto.hapus');
+
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
 
     // ==================================================
-    // ACTIVITY LOG - PEKERJAAN IFA
+    // ACTIVITY LOG
     // ==================================================
 
     Route::get('/activity-logs/export', [ActivityLogController::class, 'export'])
@@ -153,6 +166,45 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
         ->name('activity-logs.index');
+
+    // ==================================================
+    // PROGRAM STUDI
+    // ==================================================
+
+    Route::get('/program-studi', [ProgramStudiController::class, 'index'])
+        ->name('prodi.index');
+
+    Route::post('/program-studi', [ProgramStudiController::class, 'store'])
+        ->name('prodi.store');
+
+    Route::put('/program-studi/{prodi}', [ProgramStudiController::class, 'update'])
+        ->name('prodi.update');
+
+    Route::delete('/program-studi/{prodi}', [ProgramStudiController::class, 'destroy'])
+        ->name('prodi.destroy');
+
+    // ==================================================
+    // SAMPAH
+    // ==================================================
+
+    Route::get('/sampah', [SampahController::class, 'index'])
+        ->name('sampah');
+
+    Route::post('/sampah/pulihkan', [SampahController::class, 'pulihkan'])
+        ->name('sampah.pulihkan');
+
+    Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])
+        ->name('sampah.pulihkan-semua');
+
+    // Hanya Super Admin yang dapat menghapus permanen
+    Route::middleware('super_admin')->group(function () {
+
+        Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])
+            ->name('sampah.hapus');
+
+        Route::delete('/sampah/kosongkan', [SampahController::class, 'kosongkan'])
+            ->name('sampah.kosongkan');
+    });
 
     // ==================================================
     // KELOLA ADMIN - KHUSUS SUPER ADMIN

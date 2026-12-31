@@ -1,6 +1,19 @@
-@extends('layouts.alumni')
+@extends('layouts.app')
 
-@section('title', 'Data Alumni')
+@section('title', 'Data Alumni | SIGMA Alumni')
+@section('breadcrumb', 'Data Alumni')
+@section('judul', 'Data Alumni')
+@section('subjudul', 'Kelola seluruh data alumni Fakultas Teknik. Gunakan pencarian dan filter untuk menemukan data lebih cepat.')
+
+@section('page-actions')
+    <button type="button" class="btn btn-outline">
+        Import
+    </button>
+
+    <button type="button" class="btn btn-primary" onclick="openModal()">
+        Tambah Alumni
+    </button>
+@endsection
 
 @section('content')
 
@@ -21,59 +34,6 @@
             <button type="button" onclick="this.parentElement.remove()">×</button>
         </div>
     @endif
-
-    {{-- HEADER UTAMA YANG MENYATUKAN BREADCRUMB, JUDUL, DAN TOMBOL KANAN ATAS --}}
-    <div class="page-top-wrapper">
-        <div class="header-left-area">
-            <div class="breadcrumb">
-                <span>Fakultas Teknik</span>
-                <span>›</span>
-                <span>Data Alumni</span>
-            </div>
-
-            <div class="page-header">
-                <div>
-                    <h1 class="title-sticker">
-                        <span class="title-stroke" aria-hidden="true">Data Alumni</span>
-                        <span class="title-fill">Data Alumni</span>
-                    </h1>
-                    <p>
-                        Kelola seluruh data alumni Fakultas Teknik. Gunakan pencarian dan filter
-                        <br class="desktop-break">
-                        untuk menemukan data lebih cepat.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        {{-- TOMBOL AKSI & LONCENG/PROFIL DI KANAN ATAS (SEJAJAR RATA) --}}
-        <div class="header-right-area">
-            <div class="topbar-actions-inline">
-                <button type="button" class="topbar-bell" title="Notifikasi">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
-                        <path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0113.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 01-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 11-7.48 0 24.585 24.585 0 01-4.831-1.244.75.75 0 01-.298-1.205A8.217 8.217 0 005.25 9.75V9zm4.502 8.9a2.25 2.25 0 104.496 0 25.057 25.057 0 01-4.496 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <span class="topbar-bell-dot"></span>
-                </button>
-
-                <a href="#" class="topbar-avatar" title="Soulverseez (Super Admin)">
-                    SO
-                </a>
-            </div>
-
-            <div class="header-actions">
-                <button type="button" class="btn btn-outline">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10.5 3.75a6 6 0 00-5.98 6.496A5.25 5.25 0 006.75 20.25H18a4.5 4.5 0 002.206-8.423 3.75 3.75 0 00-4.133-4.303A6.001 6.001 0 0010.5 3.75zm2.03 5.47a.75.75 0 00-1.06 0l-3 3a.75.75 0 101.06 1.06l1.72-1.72v4.94a.75.75 0 001.5 0v-4.94l1.72 1.72a.75.75 0 101.06-1.06l-3-3z" clip-rule="evenodd"/></svg>
-                    Import
-                </button>
-
-                <button type="button" class="btn btn-primary" onclick="openModal()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    Tambah Alumni
-                </button>
-            </div>
-        </div>
-    </div>
 
     {{-- SEARCH AND FILTER CARD --}}
     <form action="{{ route('alumni.index') }}" method="GET" class="filter-card" id="filterForm">
@@ -326,170 +286,6 @@
     padding-top: 0;
 }
 
-/* CONTAINER TOP HEADER */
-.page-top-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
-    margin-bottom: 14px;
-}
-
-.header-right-area {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
-}
-
-.topbar-actions-inline {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-/* Sembunyikan topbar lama di layout */
-.topbar-actions {
-    display: none !important;
-}
-
-.topbar-bell {
-    position: relative;
-    background: transparent;
-    border: none;
-    color: #113468;
-    cursor: pointer;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s ease;
-}
-
-.topbar-bell:hover {
-    background: rgba(17, 52, 104, 0.08);
-}
-
-.topbar-bell-dot {
-    position: absolute;
-    top: 7px;
-    right: 8px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #eab308;
-    border: 1.5px solid #ffffff;
-}
-
-.topbar-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #113468;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    box-shadow: 0 3px 10px rgba(17, 52, 104, 0.22);
-    transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.topbar-avatar:hover {
-    background: #0a2347;
-    transform: translateY(-1px);
-}
-
-.alert-success {
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46;
-    padding: 11px 16px;
-    border-radius: 8px;
-    font-size: 11.5px;
-    font-weight: 500;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.alert-success button {
-    background: none;
-    border: none;
-    font-size: 16px;
-    color: #065f46;
-    cursor: pointer;
-}
-
-.breadcrumb {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 500;
-    color: #8c96a4;
-    margin-bottom: 6px;
-}
-
-.breadcrumb span:last-child {
-    color: #eab308;
-    font-weight: 700;
-}
-
-.page-header {
-    margin-bottom: 0;
-}
-
-.title-sticker {
-    position: relative;
-    display: inline-block;
-    font-family: 'Alexandria', sans-serif;
-    font-size: 36px;
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 4px;
-}
-
-.title-sticker .title-stroke {
-    display: block;
-    color: #ffffff;
-    -webkit-text-stroke: 13px #ffffff;
-    paint-order: stroke fill;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    filter: drop-shadow(0 3px 6px rgba(15, 39, 71, 0.22));
-    user-select: none;
-}
-
-.title-sticker .title-fill {
-    position: absolute;
-    inset: 0;
-    display: block;
-    background: linear-gradient(180deg, #0b264d 0%, #1d4e8f 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.page-header p {
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: #848f9e;
-    font-weight: 400;
-}
-
-/* MEMBUAT TOMBOL IMPORT & TAMBAH ALUMNI TURUN PAS DI SEJAJAR KANAN BAWAH */
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 14px; /* Menurunkan tombol agar tidak menempel ke atas/sejajar lonceng */
-}
-
 .btn {
     border-radius: 7px;
     padding: 9px 14px;
@@ -724,7 +520,7 @@
     min-width: 0;
 }
 
-.avatar {
+.alumni-identity .avatar {
     width: 36px;
     height: 36px;
     min-width: 36px;
@@ -823,6 +619,19 @@
     padding: 14px 22px;
     border-top: 1px solid #edf0f5;
     font-size: 11px;
+}
+
+.pagination-wrapper nav svg {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.pagination-wrapper nav a,
+.pagination-wrapper nav span {
+    font-size: 12px;
 }
 
 /* MODAL */
@@ -962,14 +771,6 @@
 }
 
 @media(max-width: 600px) {
-    .page-top-wrapper {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .header-right-area {
-        align-items: flex-start;
-        width: 100%;
-    }
     .advanced-filter-grid,
     .form-grid {
         grid-template-columns: 1fr;
