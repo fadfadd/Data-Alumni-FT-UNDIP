@@ -18,20 +18,15 @@ use App\Http\Controllers\NotificationController;
 // Halaman utama
 Route::redirect('/', '/login');
 
-// ======================================================
-// ROUTE PENGGUNA YANG BELUM LOGIN
-// ======================================================
-
+// Pengguna belum login
 Route::middleware('guest')->group(function () {
 
-    // Login
     Route::get('/login', [LoginController::class, 'create'])
         ->name('login');
 
     Route::post('/login', [LoginController::class, 'store'])
         ->name('login.store');
 
-    // Registrasi
     Route::get('/register', [RegisterController::class, 'create'])
         ->name('register');
 
@@ -39,7 +34,6 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,10')
         ->name('register.store');
 
-    // Lupa dan reset password
     Route::get('/lupa-password', [PasswordResetController::class, 'request'])
         ->name('password.request');
 
@@ -54,17 +48,14 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
-// ======================================================
-// ROUTE PENGGUNA YANG SUDAH LOGIN DAN AKTIF
-// ======================================================
-
+// Pengguna sudah login dan aktif
 Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
     // Logout
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 
-    // NOTIFIKASI
+    // Notifikasi
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
 
@@ -74,26 +65,26 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     // Dashboard
     Route::get('/dashboard', function () {
 
-        $totalAlumni = DB::table('alumni')->count();
+        $totalAlumni = DB::table('alumnis')->count();
 
-        $lulusan2007 = DB::table('alumni')
+        $lulusan2007 = DB::table('alumnis')
             ->where('tahun_lulus', 2007)
             ->count();
 
-        $perProdi = DB::table('alumni')
+        $perProdi = DB::table('alumnis')
             ->select('program_studi', DB::raw('count(*) as total'))
             ->groupBy('program_studi')
             ->orderByDesc('total')
             ->get();
 
-        $perTahun = DB::table('alumni')
+        $perTahun = DB::table('alumnis')
             ->whereNotNull('tahun_lulus')
             ->select('tahun_lulus', DB::raw('count(*) as total'))
             ->groupBy('tahun_lulus')
             ->orderBy('tahun_lulus')
             ->get();
 
-        $alumniTerbaru = DB::table('alumni')
+        $alumniTerbaru = DB::table('alumnis')
             ->latest('id')
             ->limit(10)
             ->get();
@@ -108,19 +99,13 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
     })->name('dashboard');
 
-    // ==================================================
-    // CRUD ALUMNI
-    // ==================================================
-
+    // CRUD Alumni
     Route::resource('alumni', AlumniController::class)
         ->parameters([
             'alumni' => 'alumni'
         ]);
 
-    // ==================================================
-    // VERIFIKASI DATA ALUMNI
-    // ==================================================
-
+    // Verifikasi Data Alumni
     Route::prefix('verifikasi-data')
         ->name('verifikasi.')
         ->group(function () {
@@ -138,10 +123,7 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
                 ->name('tolak');
         });
 
-    // ==================================================
-    // PROFIL PENGGUNA
-    // ==================================================
-
+    // Profil
     Route::get('/profil', [ProfilController::class, 'index'])
         ->name('profil');
 
@@ -157,20 +139,14 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])
         ->name('profil.password');
 
-    // ==================================================
-    // ACTIVITY LOG
-    // ==================================================
-
+    // Activity Log
     Route::get('/activity-logs/export', [ActivityLogController::class, 'export'])
         ->name('activity-logs.export');
 
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
         ->name('activity-logs.index');
 
-    // ==================================================
-    // PROGRAM STUDI
-    // ==================================================
-
+    // Program Studi
     Route::get('/program-studi', [ProgramStudiController::class, 'index'])
         ->name('prodi.index');
 
@@ -183,10 +159,7 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     Route::delete('/program-studi/{prodi}', [ProgramStudiController::class, 'destroy'])
         ->name('prodi.destroy');
 
-    // ==================================================
-    // SAMPAH
-    // ==================================================
-
+    // Sampah
     Route::get('/sampah', [SampahController::class, 'index'])
         ->name('sampah');
 
@@ -196,7 +169,6 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
     Route::post('/sampah/pulihkan-semua', [SampahController::class, 'pulihkanSemua'])
         ->name('sampah.pulihkan-semua');
 
-    // Hanya Super Admin yang dapat menghapus permanen
     Route::middleware('super_admin')->group(function () {
 
         Route::delete('/sampah/hapus-permanen', [SampahController::class, 'hapusPermanen'])
@@ -206,10 +178,7 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
             ->name('sampah.kosongkan');
     });
 
-    // ==================================================
-    // KELOLA ADMIN - KHUSUS SUPER ADMIN
-    // ==================================================
-
+    // Kelola Admin
     Route::middleware('super_admin')
         ->prefix('kelola-admin')
         ->name('akun.')
