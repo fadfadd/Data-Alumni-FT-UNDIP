@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumni;
 use Illuminate\Http\Request;
+use App\Models\Sampah;
+use Illuminate\Support\Facades\DB;
+use App\Services\ActivityLogger;
 
 class AlumniController extends Controller
 {
@@ -70,34 +73,40 @@ class AlumniController extends Controller
         ));
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nim' => 'required|string|max:30|unique:alumnis,nim',
-            'nama' => 'required|string|max:255',
-            'program_studi' => 'required|string|max:255',
-            'tanggal_lulus' => 'nullable|date',
-            'tahun_lulus' => 'nullable|integer|min:1901|max:2155',
-            'jenis_kelamin' => 'nullable|string|max:20',
-            'tempat_lahir' => 'nullable|string|max:255',
-            'tanggal_lahir' => 'nullable|date',
-            'alamat' => 'nullable|string',
-            'kota' => 'nullable|string|max:255',
-            'pulau' => 'nullable|string|max:255',
-            'no_telp' => 'nullable|string|max:255',
-            'judul_ta' => 'nullable|string',
-        ]);
+    public function store(Request $request, ActivityLogger $activityLogger)
+{
+    $validated = $request->validate([
+        'nim' => 'required|string|max:30|unique:alumnis,nim',
+        'nama' => 'required|string|max:255',
+        'program_studi' => 'required|string|max:255',
+        'tanggal_lulus' => 'nullable|date',
+        'tahun_lulus' => 'nullable|integer|min:1901|max:2155',
+        'jenis_kelamin' => 'nullable|string|max:20',
+        'tempat_lahir' => 'nullable|string|max:255',
+        'tanggal_lahir' => 'nullable|date',
+        'alamat' => 'nullable|string',
+        'kota' => 'nullable|string|max:255',
+        'pulau' => 'nullable|string|max:255',
+        'no_telp' => 'nullable|string|max:255',
+        'judul_ta' => 'nullable|string',
+    ]);
 
-        $validated['metode_input'] = 'Manual';
-        $validated['is_verified'] = false;
-        $validated['diinput_oleh'] = auth()->user()->name ?? 'Admin';
+    $validated['metode_input'] = 'Manual';
+    $validated['is_verified'] = false;
+    $validated['diinput_oleh'] = auth()->user()->name ?? 'Admin';
 
-        Alumni::create($validated);
+    $alumni = Alumni::create($validated);
 
-        return redirect()
-            ->route('alumni.index')
-            ->with('success', 'Data alumni berhasil ditambahkan.');
-    }
+    $activityLogger->log(
+        'alumni.tambah',
+        'Menambahkan data alumni ' . $alumni->nama . ' (' . $alumni->nim . ').',
+        $alumni
+    );
+
+    return redirect()
+        ->route('alumni.index')
+        ->with('success', 'Data alumni berhasil ditambahkan.');
+}
 
     public function show(Alumni $alumni)
     {
@@ -134,12 +143,35 @@ class AlumniController extends Controller
             ->with('success', 'Data alumni berhasil diperbarui.');
     }
 
-    public function destroy(Alumni $alumni)
-    {
-        $alumni->delete();
+    public function destroy(
+    Alumni $alumni,
+    ActivityLogger $activityLogger
+) {
+    DB::transaction(function () use ($alumni, $activityLogger) {
 
-        return redirect()
-            ->route('alumni.index')
-            ->with('success', 'Data alumni berhasil dihapus.');
-    }
+        // Simpan data alumni ke Sampah
+        Sampah::buang(
+            'alumni',
+            $alumni,
+            $alumni->nama,
+            $alumni->nim,
+            $alumni->program_studi,
+            null
+        );
+
+        // Catat aktivitas penghapusan
+        $activityLogger->log(
+            'alumni.hapus',
+            'Memindahkan data alumni ' . $alumni->nama .
+            ' (' . $alumni->nim . ') ke Sampah.'
+        );
+
+        // Hapus data dari tabel alumni
+        $alumni->delete();
+    });
+
+    return redirect()
+        ->route('alumni.index')
+        ->with('success', 'Data alumni berhasil dipindahkan ke Sampah.');
+}
 }

@@ -125,26 +125,38 @@
     </section>
 
     <section class="kartu">
-        <div class="aktivitas-kepala">
-            <div>
-                <h2 class="judul-kartu">Aktivitas terbaru akun ini</h2>
-                <p class="sub-kartu">Tiga aktivitas terakhir yang dilakukan</p>
-            </div>
-            <a href="#" class="pill-link">Lihat semua</a>
+    <div class="aktivitas-kepala">
+        <div>
+            <h2 class="judul-kartu">Aktivitas terbaru akun ini</h2>
+            <p class="sub-kartu">Tiga aktivitas terakhir yang dilakukan</p>
         </div>
 
-        @forelse ($aktivitas as $a)
-            <article class="aktivitas-item">
-                <div class="atas">
-                    <span class="jenis">{{ $a['jenis'] }}</span>
-                    <span class="waktu">{{ $a['waktu']->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y.H.i') }}</span>
-                </div>
-                <p>{{ $a['keterangan'] }}</p>
-            </article>
-        @empty
-            <div class="kosong">Belum ada aktivitas yang tercatat untuk akun ini.</div>
-        @endforelse
-    </section>
+        <button
+            type="button"
+            class="pill-link"
+            id="toggleAktivitas"
+            @disabled($aktivitas->count() <= 3)
+        >
+            Lihat semua
+        </button>
+    </div>
+
+    <div id="daftarAktivitas" class="aktivitas-daftar">
+    @forelse ($aktivitas as $index => $a)
+        <article class="aktivitas-item" @if ($index >= 3) hidden @endif>
+            <div class="atas">
+                <span class="jenis">{{ $a['jenis'] }}</span>
+                <span class="waktu">
+                    {{ $a['waktu']->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i') }}
+                </span>
+            </div>
+            <p>{{ $a['keterangan'] }}</p>
+        </article>
+    @empty
+        <div class="kosong">Belum ada aktivitas yang tercatat untuk akun ini.</div>
+    @endforelse
+</div>
+</section>
 </div>
 
 <section class="kartu form-password">
@@ -230,5 +242,27 @@
             document.getElementById('form-foto').submit();
         }
     });
+
+
+    const toggleAktivitas = document.getElementById('toggleAktivitas');
+const daftarAktivitas = document.getElementById('daftarAktivitas');
+
+if (toggleAktivitas && daftarAktivitas) {
+    toggleAktivitas.addEventListener('click', function () {
+        const akanDibuka = !daftarAktivitas.classList.contains('dibuka');
+
+        // Kunci tinggi daftar setinggi 3 item SEBELUM item lain ditampilkan
+        daftarAktivitas.style.height = akanDibuka
+            ? daftarAktivitas.offsetHeight + 'px'
+            : '';
+
+        daftarAktivitas.querySelectorAll('.aktivitas-item:nth-child(n+4)')
+            .forEach(item => item.hidden = !akanDibuka);
+
+        daftarAktivitas.classList.toggle('dibuka', akanDibuka);
+        daftarAktivitas.scrollTop = 0;
+        this.textContent = akanDibuka ? 'Tutup' : 'Lihat semua';
+    });
+}
 </script>
 @endsection

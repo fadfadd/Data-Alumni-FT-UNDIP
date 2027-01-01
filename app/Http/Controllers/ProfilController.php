@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use App\Models\ActivityLog;
+
 
 class ProfilController extends Controller
 {
@@ -15,7 +17,35 @@ class ProfilController extends Controller
     {
         $user = $request->user()->load('approver');
 
-        $aktivitas = collect();
+        $labelAktivitas = [
+            // Kelola Admin
+            'admin.verifikasi' => 'Menyetujui pendaftaran admin',
+            'admin.tolak' => 'Menolak pendaftaran admin',
+            'admin.nonaktifkan' => 'Menonaktifkan akun admin',
+            'admin.aktifkan' => 'Mengaktifkan akun admin',
+
+            // Data Alumni
+            'alumni.import' => 'Mengimpor data alumni',
+            'alumni.tambah' => 'Menambahkan data alumni',
+            'alumni.ubah' => 'Mengubah data alumni',
+            'alumni.hapus' => 'Memindahkan data alumni ke Sampah',
+            'alumni.pulihkan' => 'Memulihkan data alumni',
+            'alumni.hapus_permanen' => 'Menghapus data alumni secara permanen',
+            'alumni.ekspor' => 'Mengekspor data alumni',
+        ];
+
+        $aktivitas = ActivityLog::query()
+            ->where('user_id', $user->id)
+            ->whereIn('action', array_keys($labelAktivitas))
+            ->latest('created_at')
+            ->get()
+            ->map(function ($item) use ($labelAktivitas) {
+                return [
+                    'jenis' => $labelAktivitas[$item->action],
+                    'waktu' => $item->created_at,
+                    'keterangan' => $item->description,
+                ];
+            });
 
         return view('profil.index', compact('user', 'aktivitas'));
     }
