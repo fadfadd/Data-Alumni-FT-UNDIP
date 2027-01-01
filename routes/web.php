@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\VerifikasiAlumniController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -13,7 +15,6 @@ use App\Http\Controllers\KelolaAdminController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ProgramStudiController;
 use App\Http\Controllers\SampahController;
-use App\Http\Controllers\NotificationController;
 
 // Halaman utama
 Route::redirect('/', '/login');
@@ -34,6 +35,7 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:5,10')
         ->name('register.store');
 
+    // Lupa dan reset password
     Route::get('/lupa-password', [PasswordResetController::class, 'request'])
         ->name('password.request');
 
@@ -99,10 +101,10 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
 
     })->name('dashboard');
 
-    // CRUD Alumni
+    // Data Alumni (CRUD)
     Route::resource('alumni', AlumniController::class)
         ->parameters([
-            'alumni' => 'alumni'
+            'alumni' => 'alumni',
         ]);
 
     // Verifikasi Data Alumni
@@ -178,7 +180,7 @@ Route::middleware(['auth', 'active', 'password.fresh'])->group(function () {
             ->name('sampah.kosongkan');
     });
 
-    // Kelola Admin
+    // Kelola Admin - hanya Super Admin
     Route::middleware('super_admin')
         ->prefix('kelola-admin')
         ->name('akun.')
